@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { Lock, ArrowRight, Eye, EyeOff } from "lucide-react";
+import { Lock, ArrowRight, Eye, EyeOff, LogOut } from "lucide-react";
 
 const STORAGE_KEY = "obartimeu_beta_access_v1";
 
-// Credenciais universais de teste (pode sobrescrever via .env ou Vercel Environment Variables)
 const EXPECTED_USER = String(import.meta.env["VITE_BETA_USER"] ?? "bartimeu")
   .trim()
   .toLowerCase();
@@ -54,6 +53,18 @@ export function BetaAccessGate({ children }: BetaAccessGateProps) {
     setErrorMsg("Usuário ou senha de acesso inválidos.");
   }
 
+  function handleLock() {
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignora erro de storage
+    }
+    setUsername("");
+    setPassword("");
+    setErrorMsg("");
+    setIsUnlocked(false);
+  }
+
   if (isChecking) {
     return (
       <div className="min-h-screen bg-[#F7F4EE] flex items-center justify-center">
@@ -65,7 +76,20 @@ export function BetaAccessGate({ children }: BetaAccessGateProps) {
   }
 
   if (isUnlocked) {
-    return <>{children}</>;
+    return (
+      <>
+        {children}
+        <button
+          type="button"
+          onClick={handleLock}
+          title="Encerrar sessão de teste"
+          className="fixed bottom-3 right-3 z-40 inline-flex items-center gap-1.5 rounded-full border border-[#DFD8CA] bg-[#FCFBF8]/90 backdrop-blur-xs px-3 py-1.5 text-[11px] text-[#7A7467] hover:text-[#23221E] hover:border-[#C5BCAB] shadow-xs transition-colors cursor-pointer"
+        >
+          <LogOut className="w-3 h-3" />
+          <span>Sair</span>
+        </button>
+      </>
+    );
   }
 
   return (
