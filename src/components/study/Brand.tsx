@@ -1,0 +1,70 @@
+import { Link } from "@tanstack/react-router";
+import { BookOpen, Feather } from "lucide-react";
+export function EyeEmblem({ small = false }: { small?: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 80 80"
+      className={small ? "eye-emblem small" : "eye-emblem"}
+      fill="none"
+      stroke="currentColor"
+      aria-hidden="true"
+    >
+      <defs>
+        <pattern
+          id={small ? "hatch-small" : "hatch"}
+          width="5"
+          height="5"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(35)"
+        >
+          <path d="M0 0V5" strokeWidth="1" />
+        </pattern>
+      </defs>
+      <circle cx="40" cy="40" r="34" strokeWidth="1.5" />
+      <circle
+        cx="40"
+        cy="40"
+        r="29"
+        fill={`url(#${small ? "hatch-small" : "hatch"})`}
+        opacity=".5"
+      />
+      <ellipse cx="40" cy="40" rx="25" ry="16" fill="var(--background)" />
+      <path d="M15 40Q40 10 65 40Q40 70 15 40Z" strokeWidth="1.7" />
+      <circle cx="40" cy="40" r="10" />
+      <circle cx="40" cy="40" r="5" fill="currentColor" />
+      <path d="M24 28l-4-5m10 1-2-6m12 3v-7m10 10 2-6m5 10 5-5M23 53l-4 5m13-1-2 6m10-4v7m10-9 2 6m6-10 4 5" />
+    </svg>
+  );
+}
+export function Header({ study = false }: { study?: boolean }) {
+  return (
+    <header className="site-header">
+      <div className="header-inner">
+        <Link to="/" search={{}} className="brand" aria-label="obartimeu — início">
+          <EyeEmblem small />
+          <span>
+            obartimeu<span className="brand-subtitle">UM NOVO OLHAR PARA A PALAVRA</span>
+          </span>
+        </Link>
+        <nav aria-label="Navegação principal">
+          <Link to="/" search={{}} className={!study ? "nav-link active" : "nav-link"}>
+            <BookOpen size={16} /> Minha biblioteca
+          </Link>
+          <span className="header-motto">
+            <Feather size={15} /> Menos pressa. Mais presença.
+          </span>
+        </nav>
+      </div>
+    </header>
+  );
+}
+export function Footer() {
+  return (
+    <footer className="site-footer">
+      <span>
+        obartimeu <span className="footer-dot">·</span> Para ler, perceber e caminhar.
+      </span>
+      <span>Feito para cultivar um olhar atento.</span>
+    </footer>
+  );
+}
