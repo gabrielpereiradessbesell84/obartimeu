@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { BookOpen, Feather } from "lucide-react";
+import { BookOpen, Feather, LogOut } from "lucide-react";
+import { useBetaAccess } from "./BetaAccessGate";
+
 export function EyeEmblem({ small = false }: { small?: boolean }) {
   return (
     <svg
@@ -36,7 +38,10 @@ export function EyeEmblem({ small = false }: { small?: boolean }) {
     </svg>
   );
 }
+
 export function Header({ study = false }: { study?: boolean }) {
+  const { isUnlocked, lockBetaAccess } = useBetaAccess();
+
   return (
     <header className="site-header">
       <div className="header-inner">
@@ -53,11 +58,33 @@ export function Header({ study = false }: { study?: boolean }) {
           <span className="header-motto">
             <Feather size={15} /> Menos pressa. Mais presença.
           </span>
+          {isUnlocked ? (
+            <button
+              type="button"
+              onClick={lockBetaAccess}
+              title="Bloquear acesso de teste"
+              className="nav-link"
+              style={{
+                background: "transparent",
+                border: "1px solid var(--border)",
+                borderRadius: "999px",
+                padding: "5px 11px",
+                fontSize: "12px",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "5px",
+                cursor: "pointer",
+              }}
+            >
+              <LogOut size={13} /> Sair
+            </button>
+          ) : null}
         </nav>
       </div>
     </header>
   );
 }
+
 export function Footer() {
   return (
     <footer className="site-footer">
