@@ -16,7 +16,9 @@ import {
   FolderPlus,
   ListChecks,
   MapPin,
+  Maximize2,
   MessageSquareHeart,
+  Minimize2,
   Play,
   Search,
   Send,
@@ -58,6 +60,8 @@ import { getPassageText } from "@/services/bibleTextService";
 import type { Study } from "@/services/studyService";
 
 const LAST_PASSAGE_STORAGE_KEY = "obartimeu-last-passage";
+
+type FocusMode = "balanced" | "reading" | "writing";
 
 export const Route = createFileRoute("/estudo")({
   validateSearch: z.object({
@@ -290,6 +294,7 @@ function StudyNotebook() {
   const [pages, setPages] = useState<AnnotationPage[]>(() => [createEmptyPage(1)]);
   const [activePageIndex, setActivePageIndex] = useState(0);
 
+  const [focusMode, setFocusMode] = useState<FocusMode>("balanced");
   const [showTimeline, setShowTimeline] = useState(true);
   const [creatingNotebook, setCreatingNotebook] = useState(false);
   const [newNotebookName, setNewNotebookName] = useState("");
@@ -1026,14 +1031,123 @@ function StudyNotebook() {
     );
   }
 
+  const isReadingExpanded = focusMode === "reading";
+  const isWritingExpanded = focusMode === "writing";
+  const isExpandedMode = focusMode !== "balanced";
+
+  const focusButtonBaseStyle = {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "5px",
+    minHeight: "34px",
+    padding: "4px 10px",
+    borderRadius: "6px",
+    fontSize: "12px",
+    fontWeight: 600,
+    cursor: "pointer" as const,
+  };
+
   return (
     <>
       <Header />
-      <main className="page-shell notebook-page">
-        <div className="notebook-toolbar">
+      <main
+        className="page-shell notebook-page"
+        style={
+          isExpandedMode
+            ? {
+                maxWidth: "1280px",
+              }
+            : undefined
+        }
+      >
+        <div
+          className="notebook-toolbar"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "12px",
+            flexWrap: "wrap",
+          }}
+        >
           <Link to="/" className="back-link">
             <ArrowLeft size={16} /> Voltar à biblioteca
           </Link>
+
+          <div
+            role="group"
+            aria-label="Modo de visualização do caderno"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px",
+              flexWrap: "wrap",
+            }}
+          >
+            <button
+              type="button"
+              aria-pressed={focusMode === "balanced"}
+              onClick={() => setFocusMode("balanced")}
+              style={{
+                ...focusButtonBaseStyle,
+                border:
+                  focusMode === "balanced"
+                    ? "1px solid var(--olive)"
+                    : "1px solid var(--border)",
+                background: focusMode === "balanced" ? "var(--soft-olive)" : "var(--card)",
+                color: focusMode === "balanced" ? "var(--olive)" : "var(--foreground)",
+              }}
+            >
+              Padrão
+            </button>
+
+            <button
+              type="button"
+              aria-pressed={isReadingExpanded}
+              onClick={() =>
+                setFocusMode((prev) => (prev === "reading" ? "balanced" : "reading"))
+              }
+              style={{
+                ...focusButtonBaseStyle,
+                border: isReadingExpanded
+                  ? "1px solid var(--olive)"
+                  : "1px solid var(--border)",
+                background: isReadingExpanded ? "var(--soft-olive)" : "var(--card)",
+                color: isReadingExpanded ? "var(--olive)" : "var(--foreground)",
+              }}
+            >
+              <BookOpen size={13} /> Leitura ampliada
+            </button>
+
+            <button
+              type="button"
+              aria-pressed={isWritingExpanded}
+              onClick={() =>
+                setFocusMode((prev) => (prev === "writing" ? "balanced" : "writing"))
+              }
+              style={{
+                ...focusButtonBaseStyle,
+                border: isWritingExpanded
+                  ? "1px solid var(--olive)"
+                  : "1px solid var(--border)",
+                background: isWritingExpanded ? "var(--soft-olive)" : "var(--card)",
+                color: isWritingExpanded ? "var(--olive)" : "var(--foreground)",
+              }}
+            >
+              <Feather size={13} /> Anotações ampliadas
+            </button>
+
+            {isExpandedMode && (
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => setFocusMode("balanced")}
+                style={{ fontSize: "12px", fontWeight: 600, padding: "4px 8px", minHeight: "34px" }}
+              >
+                <Minimize2 size={13} /> Sair do modo ampliado
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="notebook-title">
@@ -1054,273 +1168,389 @@ function StudyNotebook() {
         <div
           className="notebook-columns"
           style={{
-            gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+            gridTemplateColumns:
+              isReadingExpanded || isWritingExpanded
+                ? "minmax(0, 1fr)"
+                : "repeat(auto-fit, minmax(320px, 1fr))",
             gap: "22px",
             alignItems: "start",
           }}
         >
-          <aside className="scripture-card" style={{ minWidth: 0 }}>
-            <div className="scripture-heading">
-              <BookOpen size={14} /> A PALAVRA NO CAMINHO
-            </div>
-            <h2 style={{ fontWeight: 700, margin: "14px 0 2px" }}>{reference}</h2>
-            <h3 style={{ marginBottom: "10px" }}>{subtitle}</h3>
-            {chapterSwitcher}
-            <div
-              className="scripture-text"
+          {!isWritingExpanded && (
+            <aside
+              className="scripture-card"
               style={{
-                maxHeight: "540px",
-                overflowY: "auto",
-                paddingRight: "6px",
+                minWidth: 0,
+                maxWidth: isReadingExpanded ? "920px" : undefined,
+                width: isReadingExpanded ? "100%" : undefined,
+                justifySelf: isReadingExpanded ? "center" : undefined,
               }}
             >
-              {verses.length ? (
-                verses.map((v, i) => (
-                  <p key={i} style={{ marginBottom: "12px", lineHeight: 1.65 }}>
-                    {v}
-                  </p>
-                ))
-              ) : (
-                <p>
-                  Abra <strong>{reference}</strong> na sua Bíblia impressa ao lado ou carregue o
-                  texto aqui para acompanhar.
-                </p>
-              )}
-            </div>
-            <Link to="/" className="text-button" style={{ marginTop: "10px" }}>
-              <ArrowLeft size={15} /> Trocar passagem
-            </Link>
-          </aside>
-
-          <section className="writing-card" aria-labelledby="writing-heading" style={{ minWidth: 0 }}>
-            <div
-              className="section-label"
-              style={{ justifyContent: "space-between", flexWrap: "wrap", gap: "12px" }}
-            >
-              <div style={{ display: "flex", gap: "12px", alignItems: "center", minWidth: 0 }}>
-                <Feather size={20} style={{ flexShrink: 0 }} />
-                <div style={{ minWidth: 0 }}>
-                  <h2 id="writing-heading" style={{ fontWeight: 700 }}>
-                    O que você está enxergando?
-                  </h2>
-                  <p>Suas palavras, suas perguntas, seu caminho.</p>
-                </div>
-              </div>
-
-              <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                <button
-                  type="button"
-                  className="secondary-button"
-                  onClick={() => void handleShare()}
-                  style={{
-                    minHeight: "36px",
-                    padding: "6px 11px",
-                    fontSize: "12px",
-                    gap: "6px",
-                  }}
-                >
-                  <Share2 size={13} /> Compartilhar
-                </button>
+              <div
+                className="scripture-heading"
+                style={{ justifyContent: "space-between", gap: "8px", flexWrap: "wrap" }}
+              >
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                  <BookOpen size={14} /> A PALAVRA NO CAMINHO
+                </span>
 
                 <button
                   type="button"
-                  className="primary-button"
-                  onClick={handleSaveStudy}
-                  style={{
-                    minHeight: "36px",
-                    padding: "6px 12px",
-                    fontSize: "12px",
-                    gap: "6px",
-                  }}
+                  className="text-button"
+                  onClick={() =>
+                    setFocusMode((prev) => (prev === "reading" ? "balanced" : "reading"))
+                  }
+                  style={{ fontSize: "11.5px", fontWeight: 600, padding: "2px 6px", minHeight: "28px" }}
                 >
-                  <Check size={13} /> Salvar estudo
+                  {isReadingExpanded ? (
+                    <>
+                      <Minimize2 size={13} /> Reduzir
+                    </>
+                  ) : (
+                    <>
+                      <Maximize2 size={13} /> Ampliar leitura
+                    </>
+                  )}
                 </button>
               </div>
-            </div>
 
-            <label className="field-label" style={{ fontWeight: 700 }}>
-              Título do estudo
-              <input
-                type="text"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Ex.: O que chama atenção neste texto"
-                style={{ fontWeight: 400 }}
-              />
-            </label>
-
-            <div className="notebook-choice">
-              <label className="field-label" style={{ fontWeight: 700, margin: 0 }}>
-                Guardar no caderno
-                <select
-                  value={notebook}
-                  onChange={(e) => setNotebook(e.target.value)}
-                  style={{ height: "42px", minHeight: "42px", fontWeight: 400 }}
-                >
-                  {notebooks.map((n) => (
-                    <option key={n} value={n}>
-                      {n}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={() => setCreatingNotebook((prev) => !prev)}
+              <h2 style={{ fontWeight: 700, margin: "14px 0 2px" }}>{reference}</h2>
+              <h3 style={{ marginBottom: "10px" }}>{subtitle}</h3>
+              {chapterSwitcher}
+              <div
+                className="scripture-text"
                 style={{
-                  height: "42px",
-                  minHeight: "42px",
-                  padding: "0 14px",
-                  fontSize: "12px",
-                  alignSelf: "end",
+                  maxHeight: isReadingExpanded ? "72vh" : "540px",
+                  overflowY: "auto",
+                  paddingRight: "8px",
+                  fontSize: isReadingExpanded ? "1.08rem" : undefined,
                 }}
               >
-                <FolderPlus size={15} /> Novo caderno
-              </button>
-            </div>
-
-            {creatingNotebook && (
-              <form className="create-notebook" onSubmit={handleCreateNotebook}>
-                <input
-                  type="text"
-                  value={newNotebookName}
-                  onChange={(e) => setNewNotebookName(e.target.value)}
-                  placeholder="Ex.: Evangelho de Marcos, Devocional 2026..."
-                />
-                <button type="submit" className="primary-button">
-                  Criar
-                </button>
-              </form>
-            )}
-
-            <div className="field-label" style={{ fontWeight: 700 }}>
-              Tags
-              <div className="tag-editor">
-                {tags.map((t) => (
-                  <span key={t}>
-                    {t}
-                    <button
-                      type="button"
-                      aria-label={`Remover tag ${t}`}
-                      onClick={() => handleRemoveTag(t)}
+                {verses.length ? (
+                  verses.map((v, i) => (
+                    <p
+                      key={i}
+                      style={{
+                        marginBottom: isReadingExpanded ? "16px" : "12px",
+                        lineHeight: isReadingExpanded ? 1.82 : 1.65,
+                      }}
                     >
-                      <X size={12} />
-                    </button>
-                  </span>
-                ))}
-                <form onSubmit={handleAddTag} style={{ minWidth: 0, flex: 1 }}>
-                  <input
-                    type="text"
-                    value={tagInput}
-                    onChange={(e) => setTagInput(e.target.value)}
-                    placeholder="Adicionar tag..."
-                    style={{ fontWeight: 400 }}
-                  />
-                </form>
+                      {v}
+                    </p>
+                  ))
+                ) : (
+                  <p>
+                    Abra <strong>{reference}</strong> na sua Bíblia impressa ao lado ou carregue o
+                    texto aqui para acompanhar.
+                  </p>
+                )}
               </div>
-            </div>
-
-            <div className="field-label" style={{ fontWeight: 700 }}>
-              <span>Minhas anotações</span>
 
               <div
                 style={{
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
-                  gap: "8px",
+                  gap: "12px",
                   flexWrap: "wrap",
-                  padding: "8px 10px",
-                  borderRadius: "7px",
-                  border: "1px solid var(--border)",
-                  background: "var(--background)",
-                  fontWeight: 400,
+                  marginTop: "10px",
                 }}
               >
-                <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
-                  {pages.map((pg, idx) => {
-                    const isCurrent = idx === safePageIndex;
-                    const hasContent = Boolean(pg.text.trim());
-                    return (
-                      <button
-                        key={pg.id}
-                        type="button"
-                        onClick={() => setActivePageIndex(idx)}
-                        style={{
-                          minHeight: "34px",
-                          padding: "4px 10px",
-                          borderRadius: "6px",
-                          fontSize: "12px",
-                          fontWeight: isCurrent ? 700 : 500,
-                          border: isCurrent
-                            ? "1px solid var(--olive)"
-                            : "1px solid var(--border)",
-                          background: isCurrent ? "var(--soft-olive)" : "var(--card)",
-                          color: isCurrent ? "var(--olive)" : "var(--foreground)",
-                        }}
-                      >
-                        Pág. {idx + 1}
-                        {hasContent ? " •" : ""}
-                      </button>
-                    );
-                  })}
-                </div>
+                <Link to="/" className="text-button">
+                  <ArrowLeft size={15} /> Trocar passagem
+                </Link>
 
-                <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
-                  {pages.length > 1 && (
-                    <button
-                      type="button"
-                      className="text-button"
-                      onClick={handleRemoveCurrentPage}
-                      style={{ fontSize: "12px", padding: "4px 6px" }}
-                      title={`Remover página ${safePageIndex + 1}`}
-                    >
-                      <Trash2 size={13} /> Remover pág.
-                    </button>
-                  )}
+                {isReadingExpanded && (
                   <button
                     type="button"
                     className="secondary-button"
-                    onClick={handleAddPage}
+                    onClick={() => setFocusMode("writing")}
+                    style={{ minHeight: "34px", padding: "4px 12px", fontSize: "12px" }}
+                  >
+                    <Feather size={13} /> Ir para anotações ampliadas
+                  </button>
+                )}
+              </div>
+            </aside>
+          )}
+
+          {!isReadingExpanded && (
+            <section
+              className="writing-card"
+              aria-labelledby="writing-heading"
+              style={{
+                minWidth: 0,
+                maxWidth: isWritingExpanded ? "980px" : undefined,
+                width: isWritingExpanded ? "100%" : undefined,
+                justifySelf: isWritingExpanded ? "center" : undefined,
+              }}
+            >
+              <div
+                className="section-label"
+                style={{ justifyContent: "space-between", flexWrap: "wrap", gap: "12px" }}
+              >
+                <div style={{ display: "flex", gap: "12px", alignItems: "center", minWidth: 0 }}>
+                  <Feather size={20} style={{ flexShrink: 0 }} />
+                  <div style={{ minWidth: 0 }}>
+                    <h2 id="writing-heading" style={{ fontWeight: 700 }}>
+                      O que você está enxergando?
+                    </h2>
+                    <p>
+                      {isWritingExpanded
+                        ? `Modo ampliado ativo · ${reference}`
+                        : "Suas palavras, suas perguntas, seu caminho."}
+                    </p>
+                  </div>
+                </div>
+
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={() =>
+                      setFocusMode((prev) => (prev === "writing" ? "balanced" : "writing"))
+                    }
                     style={{
-                      minHeight: "34px",
-                      padding: "4px 10px",
+                      minHeight: "36px",
+                      padding: "6px 11px",
                       fontSize: "12px",
                       gap: "5px",
+                      borderColor: isWritingExpanded ? "var(--olive)" : undefined,
+                      background: isWritingExpanded ? "var(--soft-olive)" : undefined,
+                      color: isWritingExpanded ? "var(--olive)" : undefined,
                     }}
                   >
-                    <FilePlus2 size={13} /> Nova página
+                    {isWritingExpanded ? (
+                      <>
+                        <Minimize2 size={13} /> Modo padrão
+                      </>
+                    ) : (
+                      <>
+                        <Maximize2 size={13} /> Ampliar folha
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={() => void handleShare()}
+                    style={{
+                      minHeight: "36px",
+                      padding: "6px 11px",
+                      fontSize: "12px",
+                      gap: "6px",
+                    }}
+                  >
+                    <Share2 size={13} /> Compartilhar
+                  </button>
+
+                  <button
+                    type="button"
+                    className="primary-button"
+                    onClick={handleSaveStudy}
+                    style={{
+                      minHeight: "36px",
+                      padding: "6px 12px",
+                      fontSize: "12px",
+                      gap: "6px",
+                    }}
+                  >
+                    <Check size={13} /> Salvar estudo
                   </button>
                 </div>
               </div>
 
-              <textarea
-                className="notes-input"
-                value={currentPage.text}
-                onChange={(e) => {
-                  const nextValue = e.target.value;
-                  updateCurrentPage((prev) => ({ ...prev, text: nextValue }));
-                }}
-                style={{
-                  fontWeight: 400,
-                  minHeight: isSecondaryPage ? "440px" : "360px",
-                }}
-                placeholder={
-                  isSecondaryPage
-                    ? `Página ${safePageIndex + 1} — Continue sua reflexão, aplicações práticas ou oração a partir desta passagem...`
-                    : `Página ${safePageIndex + 1} — O que chamou sua atenção? Que perguntas surgiram? O que este texto encontra na sua vida hoje?`
-                }
-              />
-              <div className="writing-caption" style={{ fontWeight: 400 }}>
-                <span>
-                  <Sparkles size={12} /> Página {safePageIndex + 1} de {pages.length} ·{" "}
-                  {isSecondaryPage ? "Folha de continuação" : "Sua reflexão tem espaço."}
-                </span>
-                <span>{currentPage.text.length} caracteres nesta página</span>
+              <label className="field-label" style={{ fontWeight: 700 }}>
+                Título do estudo
+                <input
+                  type="text"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Ex.: O que chama atenção neste texto"
+                  style={{ fontWeight: 400 }}
+                />
+              </label>
+
+              <div className="notebook-choice">
+                <label className="field-label" style={{ fontWeight: 700, margin: 0 }}>
+                  Guardar no caderno
+                  <select
+                    value={notebook}
+                    onChange={(e) => setNotebook(e.target.value)}
+                    style={{ height: "42px", minHeight: "42px", fontWeight: 400 }}
+                  >
+                    {notebooks.map((n) => (
+                      <option key={n} value={n}>
+                        {n}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => setCreatingNotebook((prev) => !prev)}
+                  style={{
+                    height: "42px",
+                    minHeight: "42px",
+                    padding: "0 14px",
+                    fontSize: "12px",
+                    alignSelf: "end",
+                  }}
+                >
+                  <FolderPlus size={15} /> Novo caderno
+                </button>
               </div>
-            </div>
-          </section>
+
+              {creatingNotebook && (
+                <form className="create-notebook" onSubmit={handleCreateNotebook}>
+                  <input
+                    type="text"
+                    value={newNotebookName}
+                    onChange={(e) => setNewNotebookName(e.target.value)}
+                    placeholder="Ex.: Evangelho de Marcos, Devocional 2026..."
+                  />
+                  <button type="submit" className="primary-button">
+                    Criar
+                  </button>
+                </form>
+              )}
+
+              <div className="field-label" style={{ fontWeight: 700 }}>
+                Tags
+                <div className="tag-editor">
+                  {tags.map((t) => (
+                    <span key={t}>
+                      {t}
+                      <button
+                        type="button"
+                        aria-label={`Remover tag ${t}`}
+                        onClick={() => handleRemoveTag(t)}
+                      >
+                        <X size={12} />
+                      </button>
+                    </span>
+                  ))}
+                  <form onSubmit={handleAddTag} style={{ minWidth: 0, flex: 1 }}>
+                    <input
+                      type="text"
+                      value={tagInput}
+                      onChange={(e) => setTagInput(e.target.value)}
+                      placeholder="Adicionar tag..."
+                      style={{ fontWeight: 400 }}
+                    />
+                  </form>
+                </div>
+              </div>
+
+              <div className="field-label" style={{ fontWeight: 700 }}>
+                <span>Minhas anotações</span>
+
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "8px",
+                    flexWrap: "wrap",
+                    padding: "8px 10px",
+                    borderRadius: "7px",
+                    border: "1px solid var(--border)",
+                    background: "var(--background)",
+                    fontWeight: 400,
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
+                    {pages.map((pg, idx) => {
+                      const isCurrent = idx === safePageIndex;
+                      const hasContent = Boolean(pg.text.trim());
+                      return (
+                        <button
+                          key={pg.id}
+                          type="button"
+                          onClick={() => setActivePageIndex(idx)}
+                          style={{
+                            minHeight: "34px",
+                            padding: "4px 10px",
+                            borderRadius: "6px",
+                            fontSize: "12px",
+                            fontWeight: isCurrent ? 700 : 500,
+                            border: isCurrent
+                              ? "1px solid var(--olive)"
+                              : "1px solid var(--border)",
+                            background: isCurrent ? "var(--soft-olive)" : "var(--card)",
+                            color: isCurrent ? "var(--olive)" : "var(--foreground)",
+                          }}
+                        >
+                          Pág. {idx + 1}
+                          {hasContent ? " •" : ""}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
+                    {pages.length > 1 && (
+                      <button
+                        type="button"
+                        className="text-button"
+                        onClick={handleRemoveCurrentPage}
+                        style={{ fontSize: "12px", padding: "4px 6px" }}
+                        title={`Remover página ${safePageIndex + 1}`}
+                      >
+                        <Trash2 size={13} /> Remover pág.
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={handleAddPage}
+                      style={{
+                        minHeight: "34px",
+                        padding: "4px 10px",
+                        fontSize: "12px",
+                        gap: "5px",
+                      }}
+                    >
+                      <FilePlus2 size={13} /> Nova página
+                    </button>
+                  </div>
+                </div>
+
+                <textarea
+                  className="notes-input"
+                  value={currentPage.text}
+                  onChange={(e) => {
+                    const nextValue = e.target.value;
+                    updateCurrentPage((prev) => ({ ...prev, text: nextValue }));
+                  }}
+                  style={{
+                    fontWeight: 400,
+                    minHeight: isWritingExpanded
+                      ? isSecondaryPage
+                        ? "580px"
+                        : "500px"
+                      : isSecondaryPage
+                        ? "440px"
+                        : "360px",
+                  }}
+                  placeholder={
+                    isSecondaryPage
+                      ? `Página ${safePageIndex + 1} — Continue sua reflexão, aplicações práticas ou oração a partir desta passagem...`
+                      : `Página ${safePageIndex + 1} — O que chamou sua atenção? Que perguntas surgiram? O que este texto encontra na sua vida hoje?`
+                  }
+                />
+                <div className="writing-caption" style={{ fontWeight: 400 }}>
+                  <span>
+                    <Sparkles size={12} /> Página {safePageIndex + 1} de {pages.length} ·{" "}
+                    {isSecondaryPage ? "Folha de continuação" : "Sua reflexão tem espaço."}
+                  </span>
+                  <span>{currentPage.text.length} caracteres nesta página</span>
+                </div>
+              </div>
+            </section>
+          )}
         </div>
 
         <section
