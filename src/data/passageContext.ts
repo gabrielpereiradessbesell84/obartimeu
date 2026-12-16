@@ -14,7 +14,7 @@ export type BiblicalEraId =
   | "exodo-alianca"
   | "reinos-profetas"
   | "exilio-retorno"
-  | "jesus-evangelhos"
+  | "Jesus-evangelhos"
   | "igreja-cartas";
 
 export interface BiblicalEraMilestone {
@@ -72,7 +72,7 @@ export const BIBLICAL_ERAS: BiblicalEraMilestone[] = [
     span: "Babilônia → Pós-Exílio (586 a.C. ao período persa)",
   },
   {
-    id: "jesus-evangelhos",
+    id: "Jesus-evangelhos",
     label: "Ministério de Jesus",
     periodTag: "Século I d.C.",
     span: "Evangelhos (Século I d.C.)",
@@ -767,7 +767,7 @@ const BOOK_PROFILES: Record<string, BookProfile> = {
       "Deus conduz a promessa através do tempo real, revela o Reino dos céus em ação e chama o discípulo a responder com confiança e prática.",
     questionPrompt:
       "O que neste trecho de Mateus revela quem Jesus é e que resposta concreta ele pede na sua caminhada hoje?",
-    eraId: "jesus-evangelhos",
+    eraId: "Jesus-evangelhos",
     span: "Século I d.C. · Cumprimento e Ministério de Jesus",
     timePeriodLabel: "Século I d.C. · Domínio romano na Judeia e Galileia",
     momentTitle: "Jesus como Messias filho de Davi e mestre do Reino",
@@ -783,7 +783,7 @@ const BOOK_PROFILES: Record<string, BookProfile> = {
       "Seguir Jesus é caminhar com Ele de olhos abertos, deixando para trás o que prende e aprendendo o sentido do serviço e da entrega.",
     questionPrompt:
       "O que este episódio em Marcos revela sobre a urgência e a postura de seguir a Jesus hoje?",
-    eraId: "jesus-evangelhos",
+    eraId: "Jesus-evangelhos",
     span: "Século I d.C. · Galileia e Rumo a Jerusalém",
     timePeriodLabel: "Século I d.C. · Ministério de Jesus e primeira geração cristã",
     momentTitle: "Ministério em movimento e caminho do discipulado até a cruz",
@@ -799,7 +799,7 @@ const BOOK_PROFILES: Record<string, BookProfile> = {
       "Jesus vem buscar e acolher o que estava perdido, transformando encontros simples em espaço de graça, restauração e alegria.",
     questionPrompt:
       "Como este trecho em Lucas amplia o seu olhar de compaixão, oração ou acolhimento hoje?",
-    eraId: "jesus-evangelhos",
+    eraId: "Jesus-evangelhos",
     span: "Século I d.C. · História da Salvação",
     timePeriodLabel: "Século I d.C. · Império Romano e ministério de Jesus",
     momentTitle: "Ministério de compaixão, oração e acolhimento de Jesus",
@@ -815,7 +815,7 @@ const BOOK_PROFILES: Record<string, BookProfile> = {
       "Em Jesus, a vida e a luz se manifestam de modo pleno, convidando a permanecer nele e viver a partir da sua palavra.",
     questionPrompt:
       "Que convite de confiança, luz ou permanência em Jesus este trecho de João coloca diante de você hoje?",
-    eraId: "jesus-evangelhos",
+    eraId: "Jesus-evangelhos",
     span: "Século I d.C. · Sinais, Palavra e Vida",
     timePeriodLabel: "Século I d.C. · Ministério de Jesus e tradição joanina",
     momentTitle: "Revelação da luz e da vida em Jesus até a cruz e ressurreição",
@@ -1216,7 +1216,7 @@ function buildTimelineContext(params: {
     testament === "NT"
       ? bookId === "at" || bookId.length >= 2
         ? "igreja-cartas"
-        : "jesus-evangelhos"
+        : "Jesus-evangelhos"
       : "reinos-profetas";
 
   const activeEraId = profile?.eraId ?? fallbackEraId;
