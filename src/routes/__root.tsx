@@ -82,13 +82,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "obartimeu" },
       { name: "description", content: "Um novo olhar para a Palavra. Leia, perceba e caminhe." },
       { name: "author", content: "obartimeu" },
+      { name: "theme-color", content: "#F7F4EE" },
       { property: "og:title", content: "obartimeu" },
       {
         property: "og:description",
         content: "Um novo olhar para a Palavra. Leia, perceba e caminhe.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://www.obartimeu.com.br" },
+      { property: "og:image", content: "https://www.obartimeu.com.br/og-image.png" },
+      { property: "og:image:type", content: "image/png" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "https://www.obartimeu.com.br/og-image.png" },
     ],
     links: [
       {
