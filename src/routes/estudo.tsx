@@ -1763,11 +1763,12 @@ function StudyNotebook() {
                             textAlign: "center",
                             fontSize: "11px",
                             lineHeight: 1.35,
-                            fontWeight: isActive ? 700 : 500,
+                            fontWeight: isActive ? 700 : 400,
                             color: isActive ? "var(--olive)" : "var(--muted-foreground)",
+                            minHeight: "22px",
                           }}
                         >
-                          {isActive ? analysis.timeline.activeSpan : currentBook.name}
+                          {isActive ? analysis.timeline.activeSpan : ""}
                         </div>
                       </div>
                     );
