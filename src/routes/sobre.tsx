@@ -2,17 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
-  BookOpen,
   Check,
   ChevronLeft,
   ChevronRight,
-  Compass,
   Feather,
-  Layers,
-  NotebookPen,
   Pause,
   Play,
-  Sparkles,
 } from "lucide-react";
 import { Header } from "@/components/study/Brand";
 
@@ -23,119 +18,81 @@ export const Route = createFileRoute("/sobre")({
 const FOUNDER_CHECKOUT_URL =
   import.meta.env["VITE_ASAAS_FOUNDER_CHECKOUT_URL"] ?? "";
 
-type BannerKind = "engraving" | "tool" | "offer";
+const BANNER_EXTS = [".png", ".jpg", ".webp"] as const;
 
-interface ProductBanner {
+interface StoryBanner {
   id: string;
-  kind: BannerKind;
+  basePath: string;
   eyebrow: string;
   title: string;
   summary: string;
-  proof: string;
   ctaLabel: string;
   ctaHref: string;
-  image?: string;
-  icon?: typeof BookOpen;
-  previewLines?: { label: string; value: string }[];
 }
 
-const BANNERS: [ProductBanner, ...ProductBanner[]] = [
+const BANNERS: [StoryBanner, ...StoryBanner[]] = [
   {
-    id: "bartimeu",
-    kind: "engraving",
-    eyebrow: "01 · Despir capa · Marcos 10:46–52",
-    title: "Um caderno para ler a Escritura sem ruído",
-    summary:
-      "A gravura lembra o convite; o sistema entrega o chão para você não depender de comentário pronto.",
-    proof: "Leitura + contexto + caderno no mesmo lugar",
-    ctaLabel: "Ver como funciona",
+    id: "banner-1",
+    basePath: "/banners/banner-1",
+    eyebrow: "01 / 07 · Marcos 10:46–52",
+    title: "Despir a capa e ouvir o texto",
+    summary: "Contexto e leitura sem ruído para entrar na passagem com clareza.",
+    ctaLabel: "Ver demonstração",
     ctaHref: "#video-demo",
-    image: "/banners/bartimeu-marcos-10.jpg",
   },
   {
-    id: "contexto-sintese",
-    kind: "tool",
-    eyebrow: "02 · Contexto, Síntese & Linha do Tempo",
-    title: "Entenda o capítulo inteiro antes de tirar conclusão",
-    summary:
-      "Veja quem falava, qual era a tensão histórica e a ordem dos fatos sem alternar entre 4 abas.",
-    proof: "Elimina o salto entre Bíblia, cronologia e resumo",
-    ctaLabel: "Ver na demonstração",
+    id: "banner-2",
+    basePath: "/banners/banner-2",
+    eyebrow: "02 / 07 · Mateus 5:1–2",
+    title: "Contexto antes do comentário pronto",
+    summary: "Quem falava, qual era o cenário e como o capítulo se costura.",
+    ctaLabel: "Ver demonstração",
     ctaHref: "#video-demo",
-    icon: Compass,
-    previewLines: [
-      { label: "Linha do tempo", value: "Eventos em sequência" },
-      { label: "Contexto", value: "Cenário histórico e literário" },
-      { label: "Síntese", value: "Costura central da passagem" },
-    ],
   },
   {
-    id: "dicionario",
-    kind: "tool",
-    eyebrow: "03 · Dicionário de Termos",
-    title: "Palavras-chave abertas no meio da leitura",
-    summary:
-      "Consulte sentidos e nuances sem sair do capítulo nem cair em explicações rasas de rede social.",
-    proof: "Consulta rápida sem quebrar o foco",
+    id: "banner-3",
+    basePath: "/banners/banner-3",
+    eyebrow: "03 / 07 · Gênesis 15:5",
+    title: "Promessa na linha do tempo",
+    summary: "Arco histórico para acompanhar a leitura sem perder o fio.",
+    ctaLabel: "Ver demonstração",
+    ctaHref: "#video-demo",
+  },
+  {
+    id: "banner-4",
+    basePath: "/banners/banner-4",
+    eyebrow: "04 / 07 · 1 Samuel 17",
+    title: "Proporção real da cena",
+    summary: "Dicionário de termos e bastidores sem sair da página.",
     ctaLabel: "Garantir Acesso Fundador",
     ctaHref: "#planos",
-    icon: BookOpen,
-    previewLines: [
-      { label: "Termos", value: "Definições objetivas" },
-      { label: "Uso no texto", value: "Ligação direta ao trecho" },
-      { label: "Ritmo", value: "Sem abrir nova janela" },
-    ],
   },
   {
-    id: "caderno",
-    kind: "tool",
-    eyebrow: "04 · Caderno & Etiquetas",
-    title: "Suas anotações organizadas por livro e tema",
-    summary:
-      "Escreva títulos, aplique tags e revisite rascunhos meses depois sem perder o que você percebeu.",
-    proof: "Histórico que cresce com você",
+    id: "banner-5",
+    basePath: "/banners/banner-5",
+    eyebrow: "05 / 07 · Ester 5",
+    title: "Leitura atenta aos detalhes",
+    summary: "Síntese e conexões do capítulo reunidas no mesmo caderno.",
     ctaLabel: "Garantir Acesso Fundador",
     ctaHref: "#planos",
-    icon: NotebookPen,
-    previewLines: [
-      { label: "Cadernos", value: "Separados por estudo" },
-      { label: "Tags", value: "Busca rápida por assunto" },
-      { label: "Edição", value: "Rascunhos sempre à mão" },
-    ],
   },
   {
-    id: "devocional",
-    kind: "tool",
-    eyebrow: "05 · Devocional & Biblioteca",
-    title: "Constância diária sem feed infinito",
-    summary:
-      "Abra o recorte do dia, avance para o texto completo e mantenha sua biblioteca de estudos no mesmo eixo.",
-    proof: "Foco em permanência, não em notificação",
+    id: "banner-6",
+    basePath: "/banners/banner-6",
+    eyebrow: "06 / 07 · Êxodo 34",
+    title: "Memória que se escreve",
+    summary: "Caderno pessoal com tags para revisitar suas anotações.",
     ctaLabel: "Garantir Acesso Fundador",
     ctaHref: "#planos",
-    icon: Layers,
-    previewLines: [
-      { label: "Devocional", value: "Ponto de partida diário" },
-      { label: "Biblioteca", value: "Cadernos e testemunhos" },
-      { label: "Experiência", value: "Desktop e mobile limpos" },
-    ],
   },
   {
-    id: "fundador",
-    kind: "offer",
-    eyebrow: "06 · Acesso Fundador",
-    title: "Pagamento único. Sem mensalidade.",
-    summary:
-      "Entre na turma inicial do obartimeu com todos os recursos liberados e atualizações contínuas incluídas.",
-    proof: "Sem cobrança recorrente",
+    id: "banner-7",
+    basePath: "/banners/banner-7",
+    eyebrow: "07 / 07 · Lucas 15:20",
+    title: "Voltar à mesa sem pressa",
+    summary: "Devocional diário e Acesso Fundador (pagamento único, sem mensalidade).",
     ctaLabel: "Ir para o checkout",
     ctaHref: "#planos",
-    icon: Sparkles,
-    previewLines: [
-      { label: "Modelo", value: "Pagamento único" },
-      { label: "Recorrência", value: "R$ 0 / mês" },
-      { label: "Ativação", value: "Via Asaas + /acesso" },
-    ],
   },
 ];
 
@@ -146,6 +103,39 @@ const INCLUDED = [
   "Novos livros e melhorias contínuas da turma fundadora",
 ];
 
+function BannerImage({
+  basePath,
+  alt,
+  className,
+  loading,
+}: {
+  basePath: string;
+  alt: string;
+  className?: string;
+  loading?: "eager" | "lazy";
+}) {
+  const [extIndex, setExtIndex] = useState(0);
+
+  useEffect(() => {
+    setExtIndex(0);
+  }, [basePath]);
+
+  const ext = BANNER_EXTS[extIndex] ?? ".png";
+  const src = `${basePath}${ext}`;
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      loading={loading}
+      onError={() => {
+        setExtIndex((prev) => (prev + 1 < BANNER_EXTS.length ? prev + 1 : prev));
+      }}
+      className={className}
+    />
+  );
+}
+
 function SobrePage() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
@@ -154,7 +144,6 @@ function SobrePage() {
 
   const hasCheckout = FOUNDER_CHECKOUT_URL.trim().length > 0;
   const activeBanner = BANNERS[activeIndex] ?? BANNERS[0];
-  const ActiveIcon = activeBanner.icon ?? BookOpen;
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -180,7 +169,7 @@ function SobrePage() {
       <Header />
 
       <main className="mx-auto max-w-[1020px] px-5 pt-10 pb-20 sm:px-8 sm:pt-14">
-        {/* 1. Propósito direto (sem botões de ação na abertura) */}
+        {/* 1. Propósito direto */}
         <section className="max-w-2xl space-y-4">
           <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#7A7467]">
             obartimeu · Estudo bíblico com caderno
@@ -197,57 +186,29 @@ function SobrePage() {
           </p>
         </section>
 
-        {/* 2. Banner rotativo: 1 gravura + restantes focados nas ferramentas */}
+        {/* 2. Carrossel rotativo: banner-1 a banner-7 */}
         <section
           className="mt-12 space-y-4"
-          aria-label="Destaques do produto"
+          aria-label="Banners da landing page"
           onMouseEnter={() => setIsPlaying(false)}
           onMouseLeave={() => setIsPlaying(true)}
         >
           <div className="overflow-hidden rounded-2xl border border-[#DFD8CA] bg-[#FCFBF8] shadow-[0_12px_36px_-24px_rgba(35,34,30,0.35)]">
             <div className="grid grid-cols-1 md:grid-cols-12">
-              <div className="md:col-span-5 bg-[#F2EDE2] flex items-center justify-center p-5 border-b md:border-b-0 md:border-r border-[#E6DFD1]">
-                {activeBanner.kind === "engraving" && activeBanner.image ? (
-                  <img
-                    src={activeBanner.image}
-                    alt={activeBanner.title}
-                    className="max-h-[320px] w-full rounded-lg object-contain"
-                  />
-                ) : (
-                  <div className="w-full rounded-xl border border-[#DDD5C6] bg-[#FCFBF8] p-5 space-y-4">
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#EEF1EA] text-[#4A5340]">
-                        <ActiveIcon className="h-4 w-4" />
-                      </span>
-                      <span className="text-[11px] uppercase tracking-[0.16em] text-[#7A7467]">
-                        {activeBanner.kind === "offer" ? "Oferta" : "Ferramenta"}
-                      </span>
-                    </div>
-
-                    <div className="space-y-2.5">
-                      {(activeBanner.previewLines ?? []).map((row) => (
-                        <div
-                          key={row.label}
-                          className="flex items-center justify-between gap-3 rounded-lg border border-[#ECE6DA] bg-[#FAF8F3] px-3 py-2 text-xs"
-                        >
-                          <span className="text-[#6E6A61]">{row.label}</span>
-                          <span className="font-medium text-[#1D1C19]">{row.value}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+              <div className="md:col-span-6 bg-[#F2EDE2] flex items-center justify-center p-4 border-b md:border-b-0 md:border-r border-[#E6DFD1]">
+                <BannerImage
+                  basePath={activeBanner.basePath}
+                  alt={activeBanner.title}
+                  loading="eager"
+                  className="max-h-[380px] w-full rounded-lg object-contain"
+                />
               </div>
 
-              <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
+              <div className="md:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-6">
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-3 text-[11px] uppercase tracking-[0.18em] text-[#7A7467]">
-                    <span className="font-medium text-[#4A5340]">{activeBanner.eyebrow}</span>
-                    <span>
-                      {String(activeIndex + 1).padStart(2, "0")} /{" "}
-                      {String(BANNERS.length).padStart(2, "0")}
-                    </span>
-                  </div>
+                  <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#4A5340]">
+                    {activeBanner.eyebrow}
+                  </p>
 
                   <h2 className="font-serif text-2xl sm:text-[28px] leading-snug text-[#1D1C19]">
                     {activeBanner.title}
@@ -256,8 +217,6 @@ function SobrePage() {
                   <p className="text-sm sm:text-[15px] leading-relaxed text-[#57534A]">
                     {activeBanner.summary}
                   </p>
-
-                  <p className="text-xs font-medium text-[#4A5340]">{activeBanner.proof}</p>
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#ECE6DA]">
@@ -283,7 +242,7 @@ function SobrePage() {
                             type="button"
                             role="tab"
                             aria-selected={active}
-                            aria-label={`Ver ${banner.eyebrow}`}
+                            aria-label={`Ver ${banner.id}`}
                             onClick={() => selectBanner(idx)}
                             className={`h-2 rounded-full transition-all cursor-pointer ${
                               active
@@ -331,7 +290,7 @@ function SobrePage() {
             </div>
           </div>
 
-          {/* Trilho rolável para saltar entre os banners */}
+          {/* Trilho de miniaturas banner-1 a banner-7 */}
           <div className="relative">
             <div
               ref={railRef}
@@ -344,21 +303,22 @@ function SobrePage() {
                     key={banner.id}
                     type="button"
                     onClick={() => selectBanner(idx)}
-                    className={`shrink-0 snap-start w-[180px] rounded-xl border px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
+                    className={`shrink-0 snap-start w-[150px] rounded-xl border p-2 text-left transition-colors cursor-pointer ${
                       isSelected
                         ? "border-[#4A5340] bg-[#FCFBF8]"
                         : "border-[#E2DACB] bg-[#FAF8F3] hover:border-[#B9B09E]"
                     }`}
                   >
-                    <p className="text-[10px] uppercase tracking-[0.16em] text-[#7A7467]">
-                      {banner.kind === "engraving"
-                        ? "Gravura"
-                        : banner.kind === "offer"
-                          ? "Fundador"
-                          : "Ferramenta"}
-                    </p>
-                    <p className="mt-1 text-xs font-medium text-[#1D1C19] truncate">
-                      {banner.title}
+                    <div className="h-20 w-full overflow-hidden rounded-lg bg-[#EFEAE0]">
+                      <BannerImage
+                        basePath={banner.basePath}
+                        alt={banner.id}
+                        loading="lazy"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <p className="mt-1.5 text-[11px] font-medium text-[#1D1C19] truncate">
+                      {banner.id}
                     </p>
                   </button>
                 );
@@ -388,7 +348,7 @@ function SobrePage() {
           <figure className="rounded-2xl border border-[#DFD8CA] bg-[#FCFBF8] p-2.5 sm:p-3 shadow-[0_12px_36px_-24px_rgba(35,34,30,0.35)]">
             <video
               src="/demo-obartimeu.mp4"
-              poster="/banners/bartimeu-marcos-10.jpg"
+              poster="/banners/banner-1.png"
               autoPlay
               muted
               loop
