@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -23,77 +23,17 @@ const BANNER_EXTS = [".png", ".jpg", ".webp"] as const;
 interface StoryBanner {
   id: string;
   basePath: string;
-  eyebrow: string;
-  title: string;
-  summary: string;
-  ctaLabel: string;
-  ctaHref: string;
+  alt: string;
 }
 
 const BANNERS: [StoryBanner, ...StoryBanner[]] = [
-  {
-    id: "banner-1",
-    basePath: "/banners/banner-1",
-    eyebrow: "01 / 07 · Marcos 10:46–52",
-    title: "Despir a capa e ouvir o texto",
-    summary: "Contexto e leitura sem ruído para entrar na passagem com clareza.",
-    ctaLabel: "Ver demonstração",
-    ctaHref: "#video-demo",
-  },
-  {
-    id: "banner-2",
-    basePath: "/banners/banner-2",
-    eyebrow: "02 / 07 · Mateus 5:1–2",
-    title: "Contexto antes do comentário pronto",
-    summary: "Quem falava, qual era o cenário e como o capítulo se costura.",
-    ctaLabel: "Ver demonstração",
-    ctaHref: "#video-demo",
-  },
-  {
-    id: "banner-3",
-    basePath: "/banners/banner-3",
-    eyebrow: "03 / 07 · Gênesis 15:5",
-    title: "Promessa na linha do tempo",
-    summary: "Arco histórico para acompanhar a leitura sem perder o fio.",
-    ctaLabel: "Ver demonstração",
-    ctaHref: "#video-demo",
-  },
-  {
-    id: "banner-4",
-    basePath: "/banners/banner-4",
-    eyebrow: "04 / 07 · 1 Samuel 17",
-    title: "Proporção real da cena",
-    summary: "Dicionário de termos e bastidores sem sair da página.",
-    ctaLabel: "Garantir Acesso Fundador",
-    ctaHref: "#planos",
-  },
-  {
-    id: "banner-5",
-    basePath: "/banners/banner-5",
-    eyebrow: "05 / 07 · Ester 5",
-    title: "Leitura atenta aos detalhes",
-    summary: "Síntese e conexões do capítulo reunidas no mesmo caderno.",
-    ctaLabel: "Garantir Acesso Fundador",
-    ctaHref: "#planos",
-  },
-  {
-    id: "banner-6",
-    basePath: "/banners/banner-6",
-    eyebrow: "06 / 07 · Êxodo 34",
-    title: "Memória que se escreve",
-    summary: "Caderno pessoal com tags para revisitar suas anotações.",
-    ctaLabel: "Garantir Acesso Fundador",
-    ctaHref: "#planos",
-  },
-  {
-    id: "banner-7",
-    basePath: "/banners/banner-7",
-    eyebrow: "07 / 07 · Lucas 15:20",
-    title: "Voltar à mesa sem pressa",
-    summary: "Devocional diário e Acesso Fundador (pagamento único, sem mensalidade).",
-    ctaLabel: "Ir para o checkout",
-    ctaHref: "#planos",
-  },
+  { id: "banner-1", basePath: "/banners/banner-1", alt: "Banner 1 — obartimeu" },
+  { id: "banner-2", basePath: "/banners/banner-2", alt: "Banner 2 — obartimeu" },
+  { id: "banner-3", basePath: "/banners/banner-3", alt: "Banner 3 — obartimeu" },
+  { id: "banner-4", basePath: "/banners/banner-4", alt: "Banner 4 — obartimeu" },
+  { id: "banner-5", basePath: "/banners/banner-5", alt: "Banner 5 — obartimeu" },
+  { id: "banner-6", basePath: "/banners/banner-6", alt: "Banner 6 — obartimeu" },
+  { id: "banner-7", basePath: "/banners/banner-7", alt: "Banner 7 — obartimeu" },
 ];
 
 const INCLUDED = [
@@ -107,12 +47,10 @@ function BannerImage({
   basePath,
   alt,
   className,
-  loading,
 }: {
   basePath: string;
   alt: string;
   className?: string;
-  loading?: "eager" | "lazy";
 }) {
   const [extIndex, setExtIndex] = useState(0);
 
@@ -121,13 +59,12 @@ function BannerImage({
   }, [basePath]);
 
   const ext = BANNER_EXTS[extIndex] ?? ".png";
-  const src = `${basePath}${ext}`;
 
   return (
     <img
-      src={src}
+      src={`${basePath}${ext}`}
       alt={alt}
-      loading={loading}
+      loading="eager"
       onError={() => {
         setExtIndex((prev) => (prev + 1 < BANNER_EXTS.length ? prev + 1 : prev));
       }}
@@ -140,7 +77,6 @@ function SobrePage() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [showFallback, setShowFallback] = useState(false);
-  const railRef = useRef<HTMLDivElement | null>(null);
 
   const hasCheckout = FOUNDER_CHECKOUT_URL.trim().length > 0;
   const activeBanner = BANNERS[activeIndex] ?? BANNERS[0];
@@ -156,12 +92,6 @@ function SobrePage() {
   function selectBanner(index: number) {
     const normalized = (index + BANNERS.length) % BANNERS.length;
     setActiveIndex(normalized);
-  }
-
-  function scrollRail(direction: "prev" | "next") {
-    const el = railRef.current;
-    if (!el) return;
-    el.scrollBy({ left: direction === "next" ? 280 : -280, behavior: "smooth" });
   }
 
   return (
@@ -186,165 +116,82 @@ function SobrePage() {
           </p>
         </section>
 
-        {/* 2. Carrossel rotativo: banner-1 a banner-7 */}
+        {/* 2. Banner rotativo por inteiro */}
         <section
-          className="mt-12 space-y-4"
+          className="mt-10 space-y-3"
           aria-label="Banners da landing page"
           onMouseEnter={() => setIsPlaying(false)}
           onMouseLeave={() => setIsPlaying(true)}
         >
           <div className="overflow-hidden rounded-2xl border border-[#DFD8CA] bg-[#FCFBF8] shadow-[0_12px_36px_-24px_rgba(35,34,30,0.35)]">
-            <div className="grid grid-cols-1 md:grid-cols-12">
-              <div className="md:col-span-6 bg-[#F2EDE2] flex items-center justify-center p-4 border-b md:border-b-0 md:border-r border-[#E6DFD1]">
-                <BannerImage
-                  basePath={activeBanner.basePath}
-                  alt={activeBanner.title}
-                  loading="eager"
-                  className="max-h-[380px] w-full rounded-lg object-contain"
-                />
-              </div>
-
-              <div className="md:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-6">
-                <div className="space-y-3">
-                  <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#4A5340]">
-                    {activeBanner.eyebrow}
-                  </p>
-
-                  <h2 className="font-serif text-2xl sm:text-[28px] leading-snug text-[#1D1C19]">
-                    {activeBanner.title}
-                  </h2>
-
-                  <p className="text-sm sm:text-[15px] leading-relaxed text-[#57534A]">
-                    {activeBanner.summary}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#ECE6DA]">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <a
-                      href={activeBanner.ctaHref}
-                      className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1D1C19] underline decoration-[#4A5340] underline-offset-4 hover:text-[#4A5340]"
-                    >
-                      <span>{activeBanner.ctaLabel}</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </a>
-
-                    <div
-                      className="flex items-center gap-1.5"
-                      role="tablist"
-                      aria-label="Selecionar banner"
-                    >
-                      {BANNERS.map((banner, idx) => {
-                        const active = idx === activeIndex;
-                        return (
-                          <button
-                            key={banner.id}
-                            type="button"
-                            role="tab"
-                            aria-selected={active}
-                            aria-label={`Ver ${banner.id}`}
-                            onClick={() => selectBanner(idx)}
-                            className={`h-2 rounded-full transition-all cursor-pointer ${
-                              active
-                                ? "w-7 bg-[#4A5340]"
-                                : "w-2 bg-[#D3CBB9] hover:bg-[#A79F8E]"
-                            }`}
-                          />
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setIsPlaying((prev) => !prev)}
-                      aria-label={isPlaying ? "Pausar rotação" : "Retomar rotação"}
-                      className="flex h-8 w-8 items-center justify-center rounded-full border border-[#D8D0C0] bg-[#F7F4EE] text-[#3A3730] hover:bg-[#EFEAE0] cursor-pointer"
-                    >
-                      {isPlaying ? (
-                        <Pause className="h-3.5 w-3.5" />
-                      ) : (
-                        <Play className="h-3.5 w-3.5" />
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => selectBanner(activeIndex - 1)}
-                      aria-label="Banner anterior"
-                      className="flex h-8 w-8 items-center justify-center rounded-full border border-[#D8D0C0] bg-[#F7F4EE] text-[#3A3730] hover:bg-[#EFEAE0] cursor-pointer"
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => selectBanner(activeIndex + 1)}
-                      aria-label="Próximo banner"
-                      className="flex h-8 w-8 items-center justify-center rounded-full border border-[#D8D0C0] bg-[#F7F4EE] text-[#3A3730] hover:bg-[#EFEAE0] cursor-pointer"
-                    >
-                      <ChevronRight className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <BannerImage
+              basePath={activeBanner.basePath}
+              alt={activeBanner.alt}
+              className="block w-full h-auto object-cover"
+            />
           </div>
 
-          {/* Trilho de miniaturas banner-1 a banner-7 */}
-          <div className="relative">
-            <div
-              ref={railRef}
-              className="flex gap-3 overflow-x-auto pb-1 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            >
+          <div className="flex items-center justify-between gap-4 px-1">
+            <div className="flex items-center gap-1.5" role="tablist" aria-label="Selecionar banner">
               {BANNERS.map((banner, idx) => {
-                const isSelected = idx === activeIndex;
+                const active = idx === activeIndex;
                 return (
                   <button
                     key={banner.id}
                     type="button"
+                    role="tab"
+                    aria-selected={active}
+                    aria-label={`Ver ${banner.id}`}
                     onClick={() => selectBanner(idx)}
-                    className={`shrink-0 snap-start w-[150px] rounded-xl border p-2 text-left transition-colors cursor-pointer ${
-                      isSelected
-                        ? "border-[#4A5340] bg-[#FCFBF8]"
-                        : "border-[#E2DACB] bg-[#FAF8F3] hover:border-[#B9B09E]"
+                    className={`h-2 rounded-full transition-all cursor-pointer ${
+                      active
+                        ? "w-7 bg-[#4A5340]"
+                        : "w-2 bg-[#D3CBB9] hover:bg-[#A79F8E]"
                     }`}
-                  >
-                    <div className="h-20 w-full overflow-hidden rounded-lg bg-[#EFEAE0]">
-                      <BannerImage
-                        basePath={banner.basePath}
-                        alt={banner.id}
-                        loading="lazy"
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                    <p className="mt-1.5 text-[11px] font-medium text-[#1D1C19] truncate">
-                      {banner.id}
-                    </p>
-                  </button>
+                  />
                 );
               })}
             </div>
-            <div className="mt-2 flex justify-end gap-2 md:hidden">
+
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] uppercase tracking-[0.16em] text-[#7A7467] mr-1">
+                {String(activeIndex + 1).padStart(2, "0")} /{" "}
+                {String(BANNERS.length).padStart(2, "0")}
+              </span>
               <button
                 type="button"
-                onClick={() => scrollRail("prev")}
-                className="rounded-full border border-[#D8D0C0] px-3 py-1 text-xs text-[#4B473F]"
+                onClick={() => setIsPlaying((prev) => !prev)}
+                aria-label={isPlaying ? "Pausar rotação" : "Retomar rotação"}
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-[#D8D0C0] bg-[#FCFBF8] text-[#3A3730] hover:bg-[#EFEAE0] cursor-pointer"
               >
-                ←
+                {isPlaying ? (
+                  <Pause className="h-3.5 w-3.5" />
+                ) : (
+                  <Play className="h-3.5 w-3.5" />
+                )}
               </button>
               <button
                 type="button"
-                onClick={() => scrollRail("next")}
-                className="rounded-full border border-[#D8D0C0] px-3 py-1 text-xs text-[#4B473F]"
+                onClick={() => selectBanner(activeIndex - 1)}
+                aria-label="Banner anterior"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-[#D8D0C0] bg-[#FCFBF8] text-[#3A3730] hover:bg-[#EFEAE0] cursor-pointer"
               >
-                →
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => selectBanner(activeIndex + 1)}
+                aria-label="Próximo banner"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-[#D8D0C0] bg-[#FCFBF8] text-[#3A3730] hover:bg-[#EFEAE0] cursor-pointer"
+              >
+                <ChevronRight className="h-4 w-4" />
               </button>
             </div>
           </div>
         </section>
 
-        {/* 3. Vídeo embaixo dos banners */}
-        <section id="video-demo" className="mt-14 scroll-mt-24">
+        {/* 3. Vídeo embaixo do banner */}
+        <section id="video-demo" className="mt-12 scroll-mt-24">
           <figure className="rounded-2xl border border-[#DFD8CA] bg-[#FCFBF8] p-2.5 sm:p-3 shadow-[0_12px_36px_-24px_rgba(35,34,30,0.35)]">
             <video
               src="/demo-obartimeu.mp4"
