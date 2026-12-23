@@ -39,7 +39,7 @@ interface ProductBanner {
   previewLines?: { label: string; value: string }[];
 }
 
-const BANNERS: ProductBanner[] = [
+const BANNERS: [ProductBanner, ...ProductBanner[]] = [
   {
     id: "bartimeu",
     kind: "engraving",
@@ -153,7 +153,7 @@ function SobrePage() {
   const railRef = useRef<HTMLDivElement | null>(null);
 
   const hasCheckout = FOUNDER_CHECKOUT_URL.trim().length > 0;
-  const activeBanner: ProductBanner = BANNERS[activeIndex] ?? BANNERS[0]!;
+  const activeBanner = BANNERS[activeIndex] ?? BANNERS[0];
   const ActiveIcon = activeBanner.icon ?? BookOpen;
 
   useEffect(() => {
@@ -180,7 +180,7 @@ function SobrePage() {
       <Header />
 
       <main className="mx-auto max-w-[1020px] px-5 pt-10 pb-20 sm:px-8 sm:pt-14">
-        {/* 1. Propósito direto */}
+        {/* 1. Propósito direto (sem botões de ação na abertura) */}
         <section className="max-w-2xl space-y-4">
           <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#7A7467]">
             obartimeu · Estudo bíblico com caderno
@@ -195,23 +195,6 @@ function SobrePage() {
             do tempo, síntese, dicionário de termos e caderno de anotações no método{" "}
             <span className="italic text-[#23221E]">Despir capa</span>.
           </p>
-
-          <div className="flex flex-wrap items-center gap-4 pt-2">
-            <a
-              href="#planos"
-              className="inline-flex items-center gap-2 rounded-full bg-[#4A5340] px-6 py-3 text-sm font-medium text-[#FCFBF8] transition-colors hover:bg-[#3B4333]"
-            >
-              <span>Acesso Fundador</span>
-              <ArrowRight className="h-4 w-4" />
-            </a>
-
-            <Link
-              to="/acesso"
-              className="text-sm font-medium text-[#57534A] underline decoration-[#C8C0B0] underline-offset-4 transition-colors hover:text-[#1D1C19]"
-            >
-              Já tenho acesso
-            </Link>
-          </div>
         </section>
 
         {/* 2. Banner rotativo: 1 gravura + restantes focados nas ferramentas */}
