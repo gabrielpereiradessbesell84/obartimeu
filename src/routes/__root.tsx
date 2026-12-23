@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -13,6 +14,15 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { BetaAccessGate } from "../components/study/BetaAccessGate";
+
+const PUBLIC_PATHS = new Set(["/sobre", "/planos", "/acesso"]);
+
+function normalizePathname(pathname: string) {
+  if (pathname.length > 1 && pathname.endsWith("/")) {
+    return pathname.slice(0, -1);
+  }
+  return pathname || "/";
+}
 
 function NotFoundComponent() {
   return (
@@ -131,13 +141,22 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({
+    select: (state) => normalizePathname(state.location.pathname),
+  });
+
+  const isPublicRoute = PUBLIC_PATHS.has(pathname);
 
   return (
     <QueryClientProvider client={queryClient}>
-      <BetaAccessGate>
-        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+      {isPublicRoute ? (
         <Outlet />
-      </BetaAccessGate>
+      ) : (
+        <BetaAccessGate>
+          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+          <Outlet />
+        </BetaAccessGate>
+      )}
     </QueryClientProvider>
   );
 }
