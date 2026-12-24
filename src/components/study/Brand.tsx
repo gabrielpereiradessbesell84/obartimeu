@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { BookOpen, Feather, LogOut } from "lucide-react";
+import { Feather, LogIn, LogOut } from "lucide-react";
 import { useBetaAccess } from "./BetaAccessGate";
 
 export function EyeEmblem({ small = false }: { small?: boolean }) {
@@ -52,8 +52,12 @@ export function Header({ study = false }: { study?: boolean }) {
           </span>
         </Link>
         <nav aria-label="Navegação principal">
-          <Link to="/" search={{}} className={!study ? "nav-link active" : "nav-link"}>
-            <BookOpen size={16} /> Minha biblioteca
+          <Link
+            to="/acesso"
+            hash="login"
+            className={!study ? "nav-link active" : "nav-link"}
+          >
+            <LogIn size={16} /> Acesso
           </Link>
           <span className="header-motto">
             <Feather size={15} /> Menos pressa. Mais presença.
