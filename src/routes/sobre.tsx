@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -17,6 +17,10 @@ export const Route = createFileRoute("/sobre")({
 
 const FOUNDER_CHECKOUT_URL =
   import.meta.env["VITE_ASAAS_FOUNDER_CHECKOUT_URL"] ?? "";
+const MONTHLY_CHECKOUT_URL =
+  import.meta.env["VITE_ASAAS_MONTHLY_CHECKOUT_URL"] ?? "";
+const ANNUAL_CHECKOUT_URL =
+  import.meta.env["VITE_ASAAS_ANNUAL_CHECKOUT_URL"] ?? "";
 
 const BANNER_EXTS = [".png", ".jpg", ".webp"] as const;
 
@@ -46,12 +50,24 @@ const BANNERS: [StoryBanner, ...StoryBanner[]] = [
   },
 ];
 
-const INCLUDED = [
-  "Acesso vitalício — pagamento único, sem mensalidade",
-  "Todos os cadernos, sínteses, linha do tempo e dicionário",
-  "Caderno pessoal de anotações e devocional diário",
-  "Novos livros e melhorias contínuas da turma fundadora",
+const MONTHLY_PRICE = 19.9;
+const ANNUAL_EQUIVALENT_MONTHLY = 14.9;
+const ANNUAL_TOTAL = Number((ANNUAL_EQUIVALENT_MONTHLY * 12).toFixed(2));
+const FOUNDER_TOTAL = 99.9;
+const FOUNDER_TOTAL_SLOTS = 100;
+
+const INCLUDED_BASE = [
+  "Contexto histórico, linha do tempo e síntese",
+  "Dicionário de termos e caderno de estudos",
+  "Devocional diário integrado à leitura",
 ];
+
+function formatBRL(value: number) {
+  return value.toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  });
+}
 
 function BannerImage({
   basePath,
@@ -86,9 +102,20 @@ function BannerImage({
 function SobrePage() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
-  const [showFallback, setShowFallback] = useState(false);
+  const [showFallback, setShowFallback] = useState<string | null>(null);
+  const [respiroText, setRespiroText] = useState(
+    "Antes de avançar para a prévia, um lembrete simples: o caderno existe para sustentar a escuta — não para apressar a conclusão."
+  );
 
-  const hasCheckout = FOUNDER_CHECKOUT_URL.trim().length > 0;
+  // Substitua por leitura real do Supabase (ex.: contagem de fundadores confirmados)
+  const founderRemainingSlots = 100;
+  const founderSoldOut = founderRemainingSlots <= 0;
+
+  const annualDiscountPct = useMemo(() => {
+    const raw = ((MONTHLY_PRICE - ANNUAL_EQUIVALENT_MONTHLY) / MONTHLY_PRICE) * 100;
+    return Math.round(raw);
+  }, []);
+
   const activeBanner = BANNERS[activeIndex] ?? BANNERS[0];
 
   useEffect(() => {
@@ -104,22 +131,59 @@ function SobrePage() {
     setActiveIndex(normalized);
   }
 
+  function renderPlanAction(
+    planKey: "founder" | "monthly" | "annual",
+    label: string,
+    checkoutUrl: string,
+    primary?: boolean
+  ) {
+    const hasUrl = checkoutUrl.trim().length > 0;
+    const baseClass = primary
+      ? "bg-[#4A5340] text-[#FCFBF8] hover:bg-[#3B4333]"
+      : "border border-[#D8D0C0] bg-[#F7F4EE] text-[#23221E] hover:bg-[#EFEAE0]";
+
+    if (hasUrl) {
+      return (
+        <a
+          href={checkoutUrl}
+          target="_blank"
+          rel="noreferrer"
+          className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-medium transition-colors ${baseClass}`}
+        >
+          <span>{label}</span>
+          <ArrowRight className="h-4 w-4" />
+        </a>
+      );
+    }
+
+    return (
+      <button
+        type="button"
+        onClick={() => setShowFallback(planKey)}
+        className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-medium transition-colors cursor-pointer ${baseClass}`}
+      >
+        <span>{label}</span>
+        <ArrowRight className="h-4 w-4" />
+      </button>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#F7F4EE] text-[#23221E] selection:bg-[#E3E7DC]">
       <Header />
 
-      <main className="mx-auto max-w-[1020px] px-5 pt-10 pb-20 sm:px-8 sm:pt-14">
+      <main className="mx-auto max-w-[1040px] px-5 pt-10 pb-20 sm:px-8 sm:pt-14">
         {/* 1. Propósito direto */}
-        <section className="max-w-2xl space-y-4">
-          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#7A7467]">
-            obartimeu · Leitura bíblica e caderno
+        <section className="max-w-2xl">
+          <p className="mb-4 text-[11px] font-medium uppercase tracking-[0.22em] text-[#7A7467]">
+            OBARTIMEU · LEITURA BÍBLICA E CADERNO DE ESTUDOS
           </p>
 
-          <h1 className="font-serif text-[32px] sm:text-[40px] leading-[1.12] tracking-[-0.015em] text-[#1D1C19]">
+          <h1 className="font-serif text-[32px] sm:text-[40px] leading-[1.14] tracking-[-0.015em] text-[#1D1C19]">
             Um espaço para ler a Escritura com calma e deixar a palavra criar raiz.
           </h1>
 
-          <p className="text-[15px] leading-[1.68] text-[#57534A]">
+          <p className="mt-4 text-[15px] leading-[1.68] text-[#57534A]">
             O <strong className="font-medium text-[#23221E]">obartimeu</strong> reúne contexto
             histórico, linha do tempo, síntese, dicionário de termos e um caderno vivo no método{" "}
             <span className="italic text-[#23221E]">Despir capa</span> — para sustentar o que a
@@ -215,8 +279,26 @@ function SobrePage() {
           </div>
         </section>
 
-        {/* 3. Vídeo embaixo do banner */}
-        <section id="video-demo" className="mt-12 scroll-mt-24">
+        {/* 2.5 Respiro editorial editável entre banner e vídeo */}
+        <section
+          id="respiro-editorial"
+          className="my-12 rounded-2xl border border-[#E4DDD0] bg-[#FAF7F2] px-6 py-7 sm:px-9"
+        >
+          <p className="text-[10.5px] font-medium uppercase tracking-[0.22em] text-[#7A7467]">
+            Pausa de leitura · Rascunho editável
+          </p>
+          <p
+            contentEditable
+            suppressContentEditableWarning
+            onBlur={(e) => setRespiroText(e.currentTarget.textContent?.trim() || respiroText)}
+            className="mt-3 font-serif text-lg sm:text-[21px] leading-relaxed text-[#23221E] outline-none focus:ring-1 focus:ring-[#4A5340]/40 rounded-md"
+          >
+            {respiroText}
+          </p>
+        </section>
+
+        {/* 3. Vídeo embaixo do respiro */}
+        <section id="video-demo" className="scroll-mt-24">
           <figure className="rounded-2xl border border-[#DFD8CA] bg-[#FCFBF8] p-2.5 sm:p-3 shadow-[0_12px_36px_-24px_rgba(35,34,30,0.35)]">
             <video
               src="/demo-obartimeu.mp4"
@@ -235,70 +317,214 @@ function SobrePage() {
           </figure>
         </section>
 
-        {/* 4. Acesso Fundador */}
+        {/* 4. Planos */}
         <section id="planos" className="mt-20 scroll-mt-24 border-t border-[#E4DDD0] pt-14">
-          <div className="mx-auto max-w-[620px] rounded-2xl border border-[#D8D0C0] bg-[#FCFBF8] p-7 sm:p-10">
-            <div className="flex items-baseline justify-between gap-4 border-b border-[#ECE6DA] pb-5">
-              <div>
-                <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#4A5340]">
-                  Acesso Fundador
-                </p>
-                <h2 className="mt-1 font-serif text-[28px] leading-tight text-[#1D1C19]">
-                  Uma vez só. Sem mensalidade.
-                </h2>
-              </div>
-              <span className="text-xs text-[#7A7467] shrink-0">Turma inicial</span>
-            </div>
-
-            <ul className="mt-6 space-y-3">
-              {INCLUDED.map((line) => (
-                <li key={line} className="flex items-start gap-3 text-sm text-[#2F2D28]">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#4A5340]" />
-                  <span>{line}</span>
-                </li>
-              ))}
-            </ul>
-
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-              {hasCheckout ? (
-                <a
-                  href={FOUNDER_CHECKOUT_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#4A5340] px-6 py-3.5 text-sm font-medium text-[#FCFBF8] transition-colors hover:bg-[#3B4333]"
-                >
-                  <span>Garantir vaga no Asaas</span>
-                  <ArrowRight className="h-4 w-4" />
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setShowFallback(true)}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#4A5340] px-6 py-3.5 text-sm font-medium text-[#FCFBF8] transition-colors hover:bg-[#3B4333] cursor-pointer"
-                >
-                  <span>Garantir Acesso Fundador</span>
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              )}
-
-              <Link
-                to="/acesso"
-                className="inline-flex items-center justify-center rounded-xl border border-[#DDD5C6] px-5 py-3.5 text-sm font-medium text-[#4B473F] transition-colors hover:bg-[#F3EFE6]"
-              >
-                Já sou membro
-              </Link>
-            </div>
-
-            {showFallback && !hasCheckout ? (
-              <p className="mt-4 text-xs leading-relaxed text-[#6E6A61]">
-                O link do Asaas ainda está em preparação para este ambiente. Se você já recebeu
-                convite de teste, entre por{" "}
-                <Link to="/acesso" className="underline text-[#23221E]">
-                  /acesso
-                </Link>
-                .
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#4A5340]">
+                Planos e acesso
               </p>
-            ) : null}
+              <h2 className="mt-1 font-serif text-[30px] sm:text-[34px] leading-tight text-[#1D1C19]">
+                Escolha o ritmo que cabe na sua rotina.
+              </h2>
+            </div>
+
+            <Link
+              to="/planos"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#4A5340] underline underline-offset-4 hover:text-[#23221E]"
+            >
+              <span>Abrir página de planos</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-3">
+            {/* Mensal (bloqueado enquanto houver vagas de fundador) */}
+            <article
+              className={`flex flex-col justify-between rounded-2xl border border-[#DFD8CA] bg-[#FCFBF8] p-6 transition-opacity ${
+                founderSoldOut ? "opacity-100" : "opacity-65"
+              }`}
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#7A7467]">
+                    Acesso Mensal
+                  </p>
+                  {!founderSoldOut ? (
+                    <span className="rounded-full border border-[#DDD5C6] bg-[#F3EFE6] px-2.5 py-0.5 text-[10.5px] font-medium text-[#7A7467]">
+                      Em breve
+                    </span>
+                  ) : null}
+                </div>
+
+                <div className="mt-3 flex items-baseline gap-1.5">
+                  <span className="font-serif text-3xl text-[#1D1C19]">
+                    {formatBRL(MONTHLY_PRICE)}
+                  </span>
+                  <span className="text-xs text-[#7A7467]">/ mês</span>
+                </div>
+                <p className="mt-1 text-xs text-[#6E6A61]">
+                  {founderSoldOut
+                    ? "Cobrança recorrente, sem fidelidade."
+                    : "Abertura após encerramento das 100 vagas fundadoras."}
+                </p>
+
+                <ul className="mt-6 space-y-2.5 text-sm text-[#2F2D28]">
+                  {INCLUDED_BASE.map((item) => (
+                    <li key={item} className="flex items-start gap-2.5">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#4A5340]" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="mt-7">
+                {founderSoldOut ? (
+                  renderPlanAction("monthly", "Assinar mensal", MONTHLY_CHECKOUT_URL)
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    className="inline-flex w-full items-center justify-center rounded-xl border border-[#DFD8CA] bg-[#F3EFE6] px-5 py-3 text-sm font-medium text-[#8A8375] cursor-not-allowed"
+                  >
+                    Disponível após lote fundador
+                  </button>
+                )}
+              </div>
+            </article>
+
+            {/* Fundador Vitalício (ativo enquanto restarem vagas) */}
+            <article
+              className={`relative flex flex-col justify-between rounded-2xl p-6 transition-all ${
+                founderSoldOut
+                  ? "border border-[#DFD8CA] bg-[#FCFBF8] opacity-65"
+                  : "border-2 border-[#4A5340] bg-[#FCFBF8] shadow-[0_14px_38px_-26px_rgba(74,83,64,0.45)]"
+              }`}
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#4A5340]">
+                    Acesso Fundador Vitalício
+                  </p>
+                  <span className="rounded-full bg-[#E8EDE2] px-2.5 py-0.5 text-[11px] font-medium text-[#3A4331]">
+                    {founderSoldOut
+                      ? "Esgotado"
+                      : `Restam ${founderRemainingSlots}/${FOUNDER_TOTAL_SLOTS}`}
+                  </span>
+                </div>
+
+                <div className="mt-3 flex items-baseline gap-2">
+                  <span className="font-serif text-3xl text-[#1D1C19]">
+                    {formatBRL(FOUNDER_TOTAL)}
+                  </span>
+                  <span className="text-xs text-[#6E6A61]">pagamento único</span>
+                </div>
+                <p className="mt-1 text-xs text-[#57534A]">
+                  {founderSoldOut
+                    ? "Lote inicial de 100 vagas encerrado."
+                    : "Ativo agora. Diminui a cada assinatura confirmada."}
+                </p>
+
+                <ul className="mt-6 space-y-2.5 text-sm text-[#2F2D28]">
+                  {INCLUDED_BASE.map((item) => (
+                    <li key={item} className="flex items-start gap-2.5">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#4A5340]" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                  <li className="flex items-start gap-2.5">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#4A5340]" />
+                    <span>Acesso vitalício e novos livros da turma fundadora</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="mt-7">
+                {founderSoldOut ? (
+                  <button
+                    type="button"
+                    disabled
+                    className="inline-flex w-full items-center justify-center rounded-xl border border-[#DFD8CA] bg-[#F3EFE6] px-5 py-3 text-sm font-medium text-[#8A8375] cursor-not-allowed"
+                  >
+                    Lote fundador encerrado
+                  </button>
+                ) : (
+                  renderPlanAction("founder", "Garantir Acesso Fundador", FOUNDER_CHECKOUT_URL, true)
+                )}
+              </div>
+            </article>
+
+            {/* Anual (bloqueado enquanto houver vagas de fundador) */}
+            <article
+              className={`flex flex-col justify-between rounded-2xl border border-[#DFD8CA] bg-[#FCFBF8] p-6 transition-opacity ${
+                founderSoldOut ? "opacity-100" : "opacity-65"
+              }`}
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#7A7467]">
+                    Acesso Anual
+                  </p>
+                  <span className="rounded-full border border-[#D8D0C0] bg-[#F4F0E8] px-2.5 py-0.5 text-[11px] font-medium text-[#4A5340]">
+                    {founderSoldOut ? `${annualDiscountPct}% de economia` : "Em breve"}
+                  </span>
+                </div>
+
+                <div className="mt-3 flex items-baseline gap-1.5">
+                  <span className="font-serif text-3xl text-[#1D1C19]">
+                    {formatBRL(ANNUAL_EQUIVALENT_MONTHLY)}
+                  </span>
+                  <span className="text-xs text-[#7A7467]">/ mês eq.</span>
+                </div>
+                <p className="mt-1 text-xs text-[#6E6A61]">
+                  {founderSoldOut
+                    ? `Pagamento único de ${formatBRL(ANNUAL_TOTAL)} por 12 meses.`
+                    : `Pagamento único de ${formatBRL(ANNUAL_TOTAL)} (${annualDiscountPct}% off) após o lote fundador.`}
+                </p>
+
+                <ul className="mt-6 space-y-2.5 text-sm text-[#2F2D28]">
+                  {INCLUDED_BASE.map((item) => (
+                    <li key={item} className="flex items-start gap-2.5">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#4A5340]" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                  <li className="flex items-start gap-2.5">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#4A5340]" />
+                    <span>12 meses completos sem reajuste no ciclo</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="mt-7">
+                {founderSoldOut ? (
+                  renderPlanAction("annual", "Assinar anual", ANNUAL_CHECKOUT_URL)
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    className="inline-flex w-full items-center justify-center rounded-xl border border-[#DFD8CA] bg-[#F3EFE6] px-5 py-3 text-sm font-medium text-[#8A8375] cursor-not-allowed"
+                  >
+                    Disponível após lote fundador
+                  </button>
+                )}
+              </div>
+            </article>
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-xs text-[#6E6A61]">
+            {showFallback ? (
+              <span>
+                Checkout do plano <strong>{showFallback}</strong> ainda não configurado neste
+                ambiente.
+              </span>
+            ) : (
+              <span>Pagamentos via Asaas · Liberação vinculada ao seu acesso.</span>
+            )}
+            <Link to="/acesso" className="underline text-[#23221E]">
+              Já sou membro → /acesso
+            </Link>
           </div>
         </section>
 
