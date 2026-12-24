@@ -112,17 +112,18 @@ function SobrePage() {
         {/* 1. Propósito direto */}
         <section className="max-w-2xl space-y-4">
           <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#7A7467]">
-            obartimeu · Estudo bíblico com caderno
+            obartimeu · Leitura bíblica e caderno
           </p>
 
           <h1 className="font-serif text-[32px] sm:text-[40px] leading-[1.12] tracking-[-0.015em] text-[#1D1C19]">
-            Leia, entenda o contexto e anote no mesmo caderno — sem pular de aba.
+            Um espaço para ler a Escritura com calma e deixar a palavra criar raiz.
           </h1>
 
           <p className="text-[15px] leading-[1.68] text-[#57534A]">
-            O <strong className="font-medium text-[#23221E]">obartimeu</strong> reúne texto, linha
-            do tempo, síntese, dicionário de termos e caderno de anotações no método{" "}
-            <span className="italic text-[#23221E]">Despir capa</span>.
+            O <strong className="font-medium text-[#23221E]">obartimeu</strong> reúne contexto
+            histórico, linha do tempo, síntese, dicionário de termos e um caderno vivo no método{" "}
+            <span className="italic text-[#23221E]">Despir capa</span> — para sustentar o que a
+            pressa costuma apagar.
           </p>
         </section>
 
