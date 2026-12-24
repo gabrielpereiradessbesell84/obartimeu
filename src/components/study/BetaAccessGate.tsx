@@ -10,11 +10,13 @@ const EXPECTED_PASS = String(import.meta.env["VITE_BETA_PASS"] ?? "2026").trim()
 
 interface BetaAccessContextValue {
   isUnlocked: boolean;
+  unlockBetaAccess: (user: string, pass: string) => boolean;
   lockBetaAccess: () => void;
 }
 
 const BetaAccessContext = createContext<BetaAccessContextValue>({
   isUnlocked: false,
+  unlockBetaAccess: () => false,
   lockBetaAccess: () => {},
 });
 
@@ -47,12 +49,9 @@ export function BetaAccessGate({ children }: BetaAccessGateProps) {
     }
   }, []);
 
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setErrorMsg("");
-
-    const normalizedUser = username.trim().toLowerCase();
-    const normalizedPass = password.trim();
+  function verifyAndGrant(user: string, pass: string): boolean {
+    const normalizedUser = user.trim().toLowerCase();
+    const normalizedPass = pass.trim();
 
     if (normalizedUser === EXPECTED_USER && normalizedPass === EXPECTED_PASS) {
       try {
@@ -60,11 +59,21 @@ export function BetaAccessGate({ children }: BetaAccessGateProps) {
       } catch {
         // Ignora erro de storage
       }
+      setErrorMsg("");
       setIsUnlocked(true);
-      return;
+      return true;
     }
 
-    setErrorMsg("Usuário ou senha de acesso inválidos.");
+    return false;
+  }
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setErrorMsg("");
+
+    if (!verifyAndGrant(username, password)) {
+      setErrorMsg("Usuário ou senha de acesso inválidos.");
+    }
   }
 
   function lockBetaAccess() {
@@ -79,6 +88,12 @@ export function BetaAccessGate({ children }: BetaAccessGateProps) {
     setIsUnlocked(false);
   }
 
+  const contextValue: BetaAccessContextValue = {
+    isUnlocked,
+    unlockBetaAccess: verifyAndGrant,
+    lockBetaAccess,
+  };
+
   if (isChecking) {
     return (
       <div className="min-h-screen bg-[#F7F4EE] flex items-center justify-center">
@@ -91,14 +106,14 @@ export function BetaAccessGate({ children }: BetaAccessGateProps) {
 
   if (isUnlocked) {
     return (
-      <BetaAccessContext.Provider value={{ isUnlocked: true, lockBetaAccess }}>
+      <BetaAccessContext.Provider value={contextValue}>
         {children}
       </BetaAccessContext.Provider>
     );
   }
 
   return (
-    <BetaAccessContext.Provider value={{ isUnlocked: false, lockBetaAccess }}>
+    <BetaAccessContext.Provider value={contextValue}>
       <div className="min-h-screen bg-[#F7F4EE] text-[#23221E] flex flex-col items-center justify-center px-4 py-10">
         <div className="w-full max-w-md bg-[#FCFBF8] border border-[#DFD8CA] rounded-2xl shadow-sm p-7 sm:p-9">
           <div className="flex items-center justify-between mb-6">

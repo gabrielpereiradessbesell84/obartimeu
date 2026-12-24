@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, Feather, Lock, ShieldCheck } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Feather, Lock, ShieldCheck } from "lucide-react";
 import { Header } from "@/components/study/Brand";
 import { useBetaAccess } from "@/components/study/BetaAccessGate";
 
@@ -12,7 +12,9 @@ function AcessoPage() {
   const navigate = useNavigate();
   const { isUnlocked, unlockBetaAccess, lockBetaAccess } = useBetaAccess();
 
-  const [code, setCode] = useState("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -30,9 +32,9 @@ function AcessoPage() {
     setSubmitting(true);
 
     try {
-      const ok = await Promise.resolve(unlockBetaAccess(code.trim()));
+      const ok = unlockBetaAccess(username, password);
       if (!ok) {
-        setError("Código ou chave de acesso inválido. Confira e tente novamente.");
+        setError("Usuário ou senha de acesso inválidos.");
         return;
       }
       await navigate({ to: "/", search: {} });
@@ -101,28 +103,61 @@ function AcessoPage() {
               </h1>
 
               <p className="mt-3 max-w-md text-[15px] leading-[1.65] text-[#57534A]">
-                Informe sua chave ou código de acesso para abrir o site e seus cadernos.
+                Informe usuário e senha para abrir o site e seus cadernos.
               </p>
 
               <form onSubmit={handleSubmit} className="mt-7 w-full max-w-sm space-y-4">
                 <div className="text-left">
                   <label
-                    htmlFor="access-code"
+                    htmlFor="access-user"
                     className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#7A7467]"
                   >
-                    Código de acesso
+                    Usuário
                   </label>
                   <div className="relative mt-2">
                     <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#857E71]" />
                     <input
-                      id="access-code"
+                      id="access-user"
                       type="text"
-                      value={code}
-                      onChange={(e) => setCode(e.target.value)}
-                      placeholder="Digite sua chave"
-                      autoComplete="one-time-code"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      placeholder="Digite o usuário"
+                      autoComplete="username"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      required
                       className="w-full rounded-xl border border-[#D8D0C0] bg-[#F7F4EE] py-3 pl-10 pr-4 text-sm text-[#1D1C19] placeholder:text-[#9A9386] focus:border-[#4A5340] focus:outline-none"
                     />
+                  </div>
+                </div>
+
+                <div className="text-left">
+                  <label
+                    htmlFor="access-pass"
+                    className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#7A7467]"
+                  >
+                    Senha
+                  </label>
+                  <div className="relative mt-2">
+                    <input
+                      id="access-pass"
+                      type={showPassword ? "text" : "password"}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Digite a senha"
+                      autoComplete="current-password"
+                      required
+                      className="w-full rounded-xl border border-[#D8D0C0] bg-[#F7F4EE] py-3 pl-4 pr-10 text-sm text-[#1D1C19] placeholder:text-[#9A9386] focus:border-[#4A5340] focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      className="absolute inset-y-0 right-0 flex items-center px-3 text-[#7A7467] hover:text-[#23221E] cursor-pointer"
+                      aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
                   </div>
                 </div>
 
