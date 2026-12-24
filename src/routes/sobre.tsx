@@ -24,30 +24,19 @@ const ANNUAL_CHECKOUT_URL =
 
 const BANNER_EXTS = [".png", ".jpg", ".webp"] as const;
 
-type BannerKind = "image" | "video";
-
 interface StoryBanner {
   id: string;
-  kind: BannerKind;
-  src: string;
+  basePath: string;
   alt: string;
-  poster?: string;
 }
 
 const BANNERS: [StoryBanner, ...StoryBanner[]] = [
-  { id: "banner-1", kind: "image", src: "/banners/banner-1", alt: "Banner 1 — obartimeu" },
-  { id: "banner-2", kind: "image", src: "/banners/banner-2", alt: "Banner 2 — obartimeu" },
-  { id: "banner-3", kind: "image", src: "/banners/banner-3", alt: "Banner 3 — obartimeu" },
-  { id: "banner-4", kind: "image", src: "/banners/banner-4", alt: "Banner 4 — obartimeu" },
-  { id: "banner-5", kind: "image", src: "/banners/banner-5", alt: "Banner 5 — obartimeu" },
-  { id: "banner-6", kind: "image", src: "/banners/banner-6", alt: "Banner 6 — obartimeu" },
-  {
-    id: "banner-7",
-    kind: "video",
-    src: "/banners/banner-7.mp4",
-    poster: "/banners/banner-6.jpg",
-    alt: "Banner 7 — obartimeu",
-  },
+  { id: "banner-1", basePath: "/banners/banner-1", alt: "Banner 1 — obartimeu" },
+  { id: "banner-2", basePath: "/banners/banner-2", alt: "Banner 2 — obartimeu" },
+  { id: "banner-3", basePath: "/banners/banner-3", alt: "Banner 3 — obartimeu" },
+  { id: "banner-4", basePath: "/banners/banner-4", alt: "Banner 4 — obartimeu" },
+  { id: "banner-5", basePath: "/banners/banner-5", alt: "Banner 5 — obartimeu" },
+  { id: "banner-6", basePath: "/banners/banner-6", alt: "Banner 6 — obartimeu" },
 ];
 
 const WISDOM_VERSE = {
@@ -123,12 +112,11 @@ function SobrePage() {
 
   useEffect(() => {
     if (!isPlaying) return;
-    const delayMs = activeBanner.kind === "video" ? 12000 : 6000;
     const timer = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % BANNERS.length);
-    }, delayMs);
+    }, 6000);
     return () => window.clearInterval(timer);
-  }, [isPlaying, activeBanner.kind]);
+  }, [isPlaying]);
 
   function selectBanner(index: number) {
     const normalized = (index + BANNERS.length) % BANNERS.length;
@@ -209,30 +197,11 @@ function SobrePage() {
           onMouseLeave={() => setIsPlaying(true)}
         >
           <div className="overflow-hidden rounded-2xl border border-[#DFD8CA] bg-[#FCFBF8] shadow-[0_12px_36px_-24px_rgba(35,34,30,0.35)]">
-            {activeBanner.kind === "video" ? (
-              <video
-                key={activeBanner.src}
-                src={activeBanner.src}
-                poster={activeBanner.poster}
-                autoPlay
-                muted
-                loop={!isPlaying}
-                playsInline
-                onEnded={() => {
-                  if (isPlaying) {
-                    setActiveIndex(0);
-                  }
-                }}
-                aria-label={activeBanner.alt}
-                className="block w-full h-auto object-cover"
-              />
-            ) : (
-              <BannerImage
-                basePath={activeBanner.src}
-                alt={activeBanner.alt}
-                className="block w-full h-auto object-cover"
-              />
-            )}
+            <BannerImage
+              basePath={activeBanner.basePath}
+              alt={activeBanner.alt}
+              className="block w-full h-auto object-cover"
+            />
           </div>
 
           <div className="flex items-center justify-between gap-4 px-1">
