@@ -50,6 +50,12 @@ const BANNERS: [StoryBanner, ...StoryBanner[]] = [
   },
 ];
 
+const WISDOM_VERSE = {
+  quote:
+    "“Porque o Senhor dá a sabedoria, e da sua boca vem o conhecimento e o entendimento.”",
+  reference: "Provérbios 2:6",
+};
+
 const MONTHLY_PRICE = 19.9;
 const ANNUAL_EQUIVALENT_MONTHLY = 14.9;
 const ANNUAL_TOTAL = Number((ANNUAL_EQUIVALENT_MONTHLY * 12).toFixed(2));
@@ -172,7 +178,10 @@ function SobrePage() {
       <main className="mx-auto max-w-[1040px] px-5 pt-10 pb-20 sm:px-8 sm:pt-14">
         {/* 1. Propósito direto */}
         <section className="max-w-2xl">
-          <p className="mb-7 text-[11px] font-medium uppercase tracking-[0.22em] text-[#7A7467]">
+          <p
+            style={{ marginBottom: "1.75rem" }}
+            className="mb-7 text-[11px] font-medium uppercase tracking-[0.22em] text-[#7A7467]"
+          >
             OBARTIMEU · LEITURA BÍBLICA E CADERNO DE ESTUDOS
           </p>
 
@@ -180,7 +189,10 @@ function SobrePage() {
             Um espaço para ler a Escritura com calma e deixar a palavra criar raiz.
           </h1>
 
-          <p className="mt-5 text-[15px] leading-[1.68] text-[#57534A]">
+          <p
+            style={{ marginTop: "1.25rem" }}
+            className="mt-5 text-[15px] leading-[1.68] text-[#57534A]"
+          >
             O <strong className="font-medium text-[#23221E]">obartimeu</strong> reúne contexto
             histórico, linha do tempo, síntese, dicionário de termos e um caderno vivo no método{" "}
             <span className="italic text-[#23221E]">Despir capa</span> — para sustentar o que a
@@ -276,18 +288,22 @@ function SobrePage() {
           </div>
         </section>
 
-        {/* 2.5 Respiro editorial entre banner e vídeo */}
+        {/* 2.5 Texto bíblico (Provérbios) entre banner e vídeo */}
         <section
-          id="respiro-editorial"
-          className="my-14 mx-auto max-w-2xl text-center"
+          id="proverbios"
+          aria-label="Passagem bíblica sobre sabedoria"
+          style={{ marginTop: "3.5rem", marginBottom: "3.5rem" }}
+          className="mx-auto max-w-2xl text-center"
         >
           <blockquote className="font-serif italic text-[19px] sm:text-[22px] leading-[1.6] text-[#2F2D28]">
-            “Antes de avançar para a prévia, um lembrete simples: o caderno existe para sustentar a
-            escuta — não para apressar a conclusão.”
+            {WISDOM_VERSE.quote}
           </blockquote>
+          <p className="mt-3 text-[11px] uppercase tracking-[0.2em] text-[#7A7467]">
+            {WISDOM_VERSE.reference}
+          </p>
         </section>
 
-        {/* 3. Vídeo embaixo do respiro */}
+        {/* 3. Vídeo embaixo da passagem */}
         <section id="video-demo" className="scroll-mt-24">
           <figure className="rounded-2xl border border-[#DFD8CA] bg-[#FCFBF8] p-2.5 sm:p-3 shadow-[0_12px_36px_-24px_rgba(35,34,30,0.35)]">
             <video
