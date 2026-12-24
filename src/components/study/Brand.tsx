@@ -6,7 +6,7 @@ export function EyeEmblem({ small = false }: { small?: boolean }) {
   return (
     <svg
       viewBox="0 0 80 80"
-      className={small ? "eye-emblem small" : "eye-emblem"}
+      className={small ? "eye-emblem small shrink-0" : "eye-emblem shrink-0"}
       fill="none"
       stroke="currentColor"
       aria-hidden="true"
@@ -45,17 +45,22 @@ export function Header({ study = false }: { study?: boolean }) {
   return (
     <header className="site-header">
       <div className="header-inner">
-        <Link to="/" search={{}} className="brand" aria-label="obartimeu — início">
+        <Link
+          to="/"
+          search={{}}
+          className="brand min-w-0"
+          aria-label="obartimeu — início"
+        >
           <EyeEmblem small />
-          <span>
+          <span className="min-w-0 truncate">
             obartimeu<span className="brand-subtitle">UM NOVO OLHAR PARA A PALAVRA</span>
           </span>
         </Link>
-        <nav aria-label="Navegação principal">
+        <nav aria-label="Navegação principal" className="shrink-0">
           <Link
             to="/acesso"
             hash="login"
-            className={!study ? "nav-link active" : "nav-link"}
+            className={!study ? "nav-link active shrink-0" : "nav-link shrink-0"}
           >
             <LogIn size={16} /> Acesso
           </Link>
@@ -67,7 +72,7 @@ export function Header({ study = false }: { study?: boolean }) {
               type="button"
               onClick={lockBetaAccess}
               title="Bloquear acesso de teste"
-              className="nav-link"
+              className="nav-link shrink-0"
               style={{
                 background: "transparent",
                 border: "1px solid var(--border)",

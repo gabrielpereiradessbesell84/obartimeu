@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Eye, EyeOff, Feather, Lock, ShieldCheck } from "lucide-react";
-import { Header } from "@/components/study/Brand";
+import { EyeEmblem, Header } from "@/components/study/Brand";
 import { useBetaAccess } from "@/components/study/BetaAccessGate";
 
 export const Route = createFileRoute("/acesso")({
   component: AcessoPage,
 });
+
+const PASTEL_INPUT_CLASS =
+  "w-full rounded-xl border border-[#D8D0C0] bg-[#F1EFE9] text-[15px] sm:text-sm text-[#1D1C19] placeholder:text-[#9A9386] transition-colors focus:border-[#4A5340] focus:bg-[#ECE8DF] focus:outline-none [&:-webkit-autofill]:[-webkit-text-fill-color:#1D1C19] [&:-webkit-autofill]:[box-shadow:0_0_0_1000px_#F1EFE9_inset] [&:-webkit-autofill:focus]:[box-shadow:0_0_0_1000px_#ECE8DF_inset]";
 
 function AcessoPage() {
   const navigate = useNavigate();
@@ -44,17 +47,24 @@ function AcessoPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F4EE] text-[#23221E] selection:bg-[#E3E7DC]">
+    <div className="min-h-dvh overflow-x-clip bg-[#F7F4EE] text-[#23221E] selection:bg-[#E3E7DC]">
       <Header />
 
-      <main className="mx-auto flex min-h-[calc(100vh-84px)] max-w-[1040px] flex-col items-center justify-center px-5 py-14 sm:px-8">
+      <main className="mx-auto flex min-h-[calc(100dvh-84px)] max-w-[1040px] flex-col items-center justify-center px-4 py-10 sm:px-8 sm:py-14">
         <section
           id="login"
-          className="w-full max-w-[540px] rounded-2xl border border-[#DFD8CA] bg-[#FCFBF8] p-8 text-center shadow-[0_14px_40px_-28px_rgba(35,34,30,0.35)] sm:p-10"
+          className="w-full max-w-[540px] rounded-2xl border border-[#DFD8CA] bg-[#FCFBF8] p-6 text-center shadow-[0_14px_40px_-28px_rgba(35,34,30,0.35)] sm:p-10"
         >
           {isUnlocked ? (
             <div className="flex flex-col items-center">
-              <h1 className="font-serif text-[32px] sm:text-[36px] leading-[1.15] text-[#1D1C19]">
+              <div className="inline-flex items-center gap-3 text-[#4A5340]">
+                <EyeEmblem small />
+                <span className="font-serif text-[28px] sm:text-[34px] leading-none text-[#1D1C19]">
+                  obartimeu
+                </span>
+              </div>
+
+              <h1 className="mt-5 font-serif text-[26px] sm:text-[30px] leading-[1.2] text-[#1D1C19]">
                 Seu caderno está pronto
               </h1>
 
@@ -64,11 +74,11 @@ function AcessoPage() {
                 Entre direto no site ou volte para a apresentação.
               </p>
 
-              <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+              <div className="mt-7 flex w-full flex-wrap items-center justify-center gap-3">
                 <Link
                   to="/"
                   search={{}}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#4A5340] px-6 py-3.5 text-sm font-medium text-[#FCFBF8] transition-colors hover:bg-[#3B4333]"
+                  className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#4A5340] px-6 py-3.5 text-sm font-medium text-[#FCFBF8] transition-colors hover:bg-[#3B4333]"
                 >
                   <span>Entrar no site</span>
                   <ArrowRight className="h-4 w-4" />
@@ -76,9 +86,9 @@ function AcessoPage() {
 
                 <Link
                   to="/sobre"
-                  className="inline-flex items-center justify-center rounded-xl border border-[#DDD5C6] bg-[#FCFBF8] px-5 py-3.5 text-sm font-medium text-[#3A3730] transition-colors hover:bg-[#F3EFE6]"
+                  className="inline-flex w-full sm:w-auto items-center justify-center rounded-xl border border-[#DDD5C6] bg-[#F1EFE9] px-5 py-3.5 text-sm font-medium text-[#3A3730] transition-colors hover:bg-[#E7E2D8]"
                 >
-                  Ver landing page
+                  Voltar
                 </Link>
               </div>
 
@@ -98,11 +108,14 @@ function AcessoPage() {
             </div>
           ) : (
             <div className="flex flex-col items-center">
-              <h1 className="font-serif text-[32px] sm:text-[36px] leading-[1.15] text-[#1D1C19]">
-                Entrar no obartimeu
-              </h1>
+              <div className="inline-flex items-center gap-3 text-[#4A5340]">
+                <EyeEmblem small />
+                <h1 className="font-serif text-[30px] sm:text-[36px] leading-none text-[#1D1C19]">
+                  obartimeu
+                </h1>
+              </div>
 
-              <p className="mt-3 max-w-md text-[15px] leading-[1.65] text-[#57534A]">
+              <p className="mt-4 max-w-md text-[15px] leading-[1.65] text-[#57534A]">
                 Informe usuário e senha para abrir o site e seus cadernos.
               </p>
 
@@ -115,7 +128,7 @@ function AcessoPage() {
                     Usuário
                   </label>
                   <div className="relative mt-2">
-                    <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#857E71]" />
+                    <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7A7467]" />
                     <input
                       id="access-user"
                       type="text"
@@ -127,7 +140,7 @@ function AcessoPage() {
                       autoCorrect="off"
                       spellCheck={false}
                       required
-                      className="w-full rounded-xl border border-[#D8D0C0] bg-[#F7F4EE] py-3 pl-10 pr-4 text-sm text-[#1D1C19] placeholder:text-[#9A9386] focus:border-[#4A5340] focus:outline-none"
+                      className={`${PASTEL_INPUT_CLASS} py-3 pl-10 pr-4`}
                     />
                   </div>
                 </div>
@@ -148,12 +161,12 @@ function AcessoPage() {
                       placeholder="Digite a senha"
                       autoComplete="current-password"
                       required
-                      className="w-full rounded-xl border border-[#D8D0C0] bg-[#F7F4EE] py-3 pl-4 pr-10 text-sm text-[#1D1C19] placeholder:text-[#9A9386] focus:border-[#4A5340] focus:outline-none"
+                      className={`${PASTEL_INPUT_CLASS} py-3 pl-4 pr-11`}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
-                      className="absolute inset-y-0 right-0 flex items-center px-3 text-[#7A7467] hover:text-[#23221E] cursor-pointer"
+                      className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-[#7A7467] hover:text-[#23221E] cursor-pointer"
                       aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                     >
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -179,7 +192,7 @@ function AcessoPage() {
 
               <div className="mt-6 flex items-center justify-center gap-4 text-xs text-[#6E6A61]">
                 <Link to="/sobre" className="underline underline-offset-4 hover:text-[#23221E]">
-                  Conhecer a proposta
+                  Voltar
                 </Link>
                 <span>·</span>
                 <Link to="/planos" className="underline underline-offset-4 hover:text-[#23221E]">
@@ -190,7 +203,7 @@ function AcessoPage() {
           )}
         </section>
 
-        <footer className="mt-12 flex flex-col items-center text-center space-y-2">
+        <footer className="mt-10 flex flex-col items-center text-center space-y-2">
           <Feather className="h-4 w-4 text-[#6E7763]" />
           <blockquote className="max-w-lg font-serif italic text-[15px] text-[#3A3730]">
             “Lançando sua capa para o lado, de um salto pôs-se em pé e dirigiu-se a Jesus.”

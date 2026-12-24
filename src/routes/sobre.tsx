@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -99,6 +99,9 @@ function SobrePage() {
   const [isPlaying, setIsPlaying] = useState(true);
   const [showFallback, setShowFallback] = useState<string | null>(null);
 
+  const touchStartXRef = useRef<number | null>(null);
+  const touchDeltaXRef = useRef(0);
+
   // Substitua por leitura real do Supabase (ex.: contagem de fundadores confirmados)
   const founderRemainingSlots = 100;
   const founderSoldOut = founderRemainingSlots <= 0;
@@ -121,6 +124,30 @@ function SobrePage() {
   function selectBanner(index: number) {
     const normalized = (index + BANNERS.length) % BANNERS.length;
     setActiveIndex(normalized);
+  }
+
+  function handleTouchStart(e: React.TouchEvent<HTMLDivElement>) {
+    touchStartXRef.current = e.touches[0]?.clientX ?? null;
+    touchDeltaXRef.current = 0;
+  }
+
+  function handleTouchMove(e: React.TouchEvent<HTMLDivElement>) {
+    if (touchStartXRef.current === null) return;
+    const currentX = e.touches[0]?.clientX ?? touchStartXRef.current;
+    touchDeltaXRef.current = currentX - touchStartXRef.current;
+  }
+
+  function handleTouchEnd() {
+    const delta = touchDeltaXRef.current;
+    touchStartXRef.current = null;
+    touchDeltaXRef.current = 0;
+
+    if (Math.abs(delta) < 42) return;
+    if (delta < 0) {
+      selectBanner(activeIndex + 1);
+    } else {
+      selectBanner(activeIndex - 1);
+    }
   }
 
   function renderPlanAction(
@@ -161,10 +188,10 @@ function SobrePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F4EE] text-[#23221E] selection:bg-[#E3E7DC]">
+    <div className="min-h-screen overflow-x-clip bg-[#F7F4EE] text-[#23221E] selection:bg-[#E3E7DC]">
       <Header />
 
-      <main className="mx-auto max-w-[1040px] px-5 pt-10 pb-20 sm:px-8 sm:pt-14">
+      <main className="mx-auto max-w-[1040px] px-4 pt-9 pb-20 sm:px-8 sm:pt-14">
         {/* 1. Propósito direto */}
         <section className="max-w-2xl">
           <p
@@ -174,7 +201,7 @@ function SobrePage() {
             OBARTIMEU · LEITURA BÍBLICA E CADERNO DE ESTUDOS
           </p>
 
-          <h1 className="font-serif text-[32px] sm:text-[40px] leading-[1.14] tracking-[-0.015em] text-[#1D1C19]">
+          <h1 className="font-serif text-[30px] sm:text-[40px] leading-[1.14] tracking-[-0.015em] text-[#1D1C19]">
             Um espaço para ler a Escritura com calma e deixar a palavra criar raiz.
           </h1>
 
@@ -196,16 +223,25 @@ function SobrePage() {
           onMouseEnter={() => setIsPlaying(false)}
           onMouseLeave={() => setIsPlaying(true)}
         >
-          <div className="overflow-hidden rounded-2xl border border-[#DFD8CA] bg-[#FCFBF8] shadow-[0_12px_36px_-24px_rgba(35,34,30,0.35)]">
+          <div
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+            className="touch-pan-y overflow-hidden rounded-2xl border border-[#DFD8CA] bg-[#FCFBF8] shadow-[0_12px_36px_-24px_rgba(35,34,30,0.35)]"
+          >
             <BannerImage
               basePath={activeBanner.basePath}
               alt={activeBanner.alt}
-              className="block w-full h-auto object-cover"
+              className="block w-full h-auto object-cover select-none"
             />
           </div>
 
-          <div className="flex items-center justify-between gap-4 px-1">
-            <div className="flex items-center gap-1.5" role="tablist" aria-label="Selecionar banner">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+            <div
+              className="flex items-center gap-1.5"
+              role="tablist"
+              aria-label="Selecionar banner"
+            >
               {BANNERS.map((banner, idx) => {
                 const active = idx === activeIndex;
                 return (
@@ -216,12 +252,16 @@ function SobrePage() {
                     aria-selected={active}
                     aria-label={`Ver ${banner.id}`}
                     onClick={() => selectBanner(idx)}
-                    className={`h-2 rounded-full transition-all cursor-pointer ${
-                      active
-                        ? "w-7 bg-[#4A5340]"
-                        : "w-2 bg-[#D3CBB9] hover:bg-[#A79F8E]"
-                    }`}
-                  />
+                    className="flex h-8 items-center justify-center px-0.5 cursor-pointer"
+                  >
+                    <span
+                      className={`block h-2 rounded-full transition-all ${
+                        active
+                          ? "w-7 bg-[#4A5340]"
+                          : "w-2 bg-[#D3CBB9] hover:bg-[#A79F8E]"
+                      }`}
+                    />
+                  </button>
                 );
               })}
             </div>
@@ -235,7 +275,7 @@ function SobrePage() {
                 type="button"
                 onClick={() => setIsPlaying((prev) => !prev)}
                 aria-label={isPlaying ? "Pausar rotação" : "Retomar rotação"}
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-[#D8D0C0] bg-[#FCFBF8] text-[#3A3730] hover:bg-[#EFEAE0] cursor-pointer"
+                className="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-[#D8D0C0] bg-[#FCFBF8] text-[#3A3730] hover:bg-[#EFEAE0] cursor-pointer"
               >
                 {isPlaying ? (
                   <Pause className="h-3.5 w-3.5" />
@@ -247,7 +287,7 @@ function SobrePage() {
                 type="button"
                 onClick={() => selectBanner(activeIndex - 1)}
                 aria-label="Banner anterior"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-[#D8D0C0] bg-[#FCFBF8] text-[#3A3730] hover:bg-[#EFEAE0] cursor-pointer"
+                className="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-[#D8D0C0] bg-[#FCFBF8] text-[#3A3730] hover:bg-[#EFEAE0] cursor-pointer"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -255,7 +295,7 @@ function SobrePage() {
                 type="button"
                 onClick={() => selectBanner(activeIndex + 1)}
                 aria-label="Próximo banner"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-[#D8D0C0] bg-[#FCFBF8] text-[#3A3730] hover:bg-[#EFEAE0] cursor-pointer"
+                className="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-[#D8D0C0] bg-[#FCFBF8] text-[#3A3730] hover:bg-[#EFEAE0] cursor-pointer"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -268,9 +308,9 @@ function SobrePage() {
           id="proverbios"
           aria-label="Passagem bíblica sobre sabedoria"
           style={{ marginTop: "3.5rem", marginBottom: "3.5rem" }}
-          className="mx-auto max-w-2xl text-center"
+          className="mx-auto max-w-2xl px-2 text-center"
         >
-          <blockquote className="font-serif italic text-[19px] sm:text-[22px] leading-[1.6] text-[#2F2D28]">
+          <blockquote className="font-serif italic text-[18px] sm:text-[22px] leading-[1.6] text-[#2F2D28]">
             {WISDOM_VERSE.quote}
           </blockquote>
           <p className="mt-3 text-[11px] uppercase tracking-[0.2em] text-[#7A7467]">
@@ -280,16 +320,17 @@ function SobrePage() {
 
         {/* 3. Vídeo embaixo da passagem */}
         <section id="video-demo" className="scroll-mt-24">
-          <figure className="rounded-2xl border border-[#DFD8CA] bg-[#FCFBF8] p-2.5 sm:p-3 shadow-[0_12px_36px_-24px_rgba(35,34,30,0.35)]">
+          <figure className="rounded-2xl border border-[#DFD8CA] bg-[#FCFBF8] p-2 sm:p-3 shadow-[0_12px_36px_-24px_rgba(35,34,30,0.35)]">
             <video
               src="/demo-obartimeu.mp4"
               poster="/banners/banner-1.jpg"
+              preload="metadata"
               autoPlay
               muted
               loop
               playsInline
               aria-label="Demonstração em vídeo do caderno de estudo obartimeu"
-              className="block aspect-[16/10] w-full rounded-xl object-cover bg-[#EFEAE0]"
+              className="block aspect-[4/3] sm:aspect-[16/10] w-full rounded-xl object-cover bg-[#EFEAE0]"
             />
             <figcaption className="flex flex-wrap items-center justify-between gap-2 px-2 pt-2.5 pb-1 text-[11.5px] text-[#7A7467]">
               <span>Prévia real: navegação entre abas, leitura e escrita no caderno</span>
@@ -305,7 +346,7 @@ function SobrePage() {
               <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#4A5340]">
                 Planos e acesso
               </p>
-              <h2 className="mt-1 font-serif text-[30px] sm:text-[34px] leading-tight text-[#1D1C19]">
+              <h2 className="mt-1 font-serif text-[28px] sm:text-[34px] leading-tight text-[#1D1C19]">
                 Escolha o ritmo que cabe na sua rotina.
               </h2>
             </div>
@@ -319,8 +360,8 @@ function SobrePage() {
             </Link>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-3">
-            {/* Mensal (bloqueado enquanto houver vagas de fundador) */}
+          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
+            {/* Mensal */}
             <article
               className={`flex flex-col justify-between rounded-2xl border border-[#DFD8CA] bg-[#FCFBF8] p-6 transition-opacity ${
                 founderSoldOut ? "opacity-100" : "opacity-65"
@@ -375,7 +416,7 @@ function SobrePage() {
               </div>
             </article>
 
-            {/* Fundador Vitalício (ativo enquanto restarem vagas) */}
+            {/* Fundador Vitalício */}
             <article
               className={`relative flex flex-col justify-between rounded-2xl p-6 transition-all ${
                 founderSoldOut
@@ -384,7 +425,7 @@ function SobrePage() {
               }`}
             >
               <div>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#4A5340]">
                     Acesso Fundador Vitalício
                   </p>
@@ -431,12 +472,17 @@ function SobrePage() {
                     Lote fundador encerrado
                   </button>
                 ) : (
-                  renderPlanAction("founder", "Garantir Acesso Fundador", FOUNDER_CHECKOUT_URL, true)
+                  renderPlanAction(
+                    "founder",
+                    "Garantir Acesso Fundador",
+                    FOUNDER_CHECKOUT_URL,
+                    true
+                  )
                 )}
               </div>
             </article>
 
-            {/* Anual (bloqueado enquanto houver vagas de fundador) */}
+            {/* Anual */}
             <article
               className={`flex flex-col justify-between rounded-2xl border border-[#DFD8CA] bg-[#FCFBF8] p-6 transition-opacity ${
                 founderSoldOut ? "opacity-100" : "opacity-65"
