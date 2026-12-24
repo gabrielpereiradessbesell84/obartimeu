@@ -103,9 +103,6 @@ function SobrePage() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [showFallback, setShowFallback] = useState<string | null>(null);
-  const [respiroText, setRespiroText] = useState(
-    "Antes de avançar para a prévia, um lembrete simples: o caderno existe para sustentar a escuta — não para apressar a conclusão."
-  );
 
   // Substitua por leitura real do Supabase (ex.: contagem de fundadores confirmados)
   const founderRemainingSlots = 100;
@@ -175,7 +172,7 @@ function SobrePage() {
       <main className="mx-auto max-w-[1040px] px-5 pt-10 pb-20 sm:px-8 sm:pt-14">
         {/* 1. Propósito direto */}
         <section className="max-w-2xl">
-          <p className="mb-4 text-[11px] font-medium uppercase tracking-[0.22em] text-[#7A7467]">
+          <p className="mb-7 text-[11px] font-medium uppercase tracking-[0.22em] text-[#7A7467]">
             OBARTIMEU · LEITURA BÍBLICA E CADERNO DE ESTUDOS
           </p>
 
@@ -183,7 +180,7 @@ function SobrePage() {
             Um espaço para ler a Escritura com calma e deixar a palavra criar raiz.
           </h1>
 
-          <p className="mt-4 text-[15px] leading-[1.68] text-[#57534A]">
+          <p className="mt-5 text-[15px] leading-[1.68] text-[#57534A]">
             O <strong className="font-medium text-[#23221E]">obartimeu</strong> reúne contexto
             histórico, linha do tempo, síntese, dicionário de termos e um caderno vivo no método{" "}
             <span className="italic text-[#23221E]">Despir capa</span> — para sustentar o que a
@@ -279,22 +276,15 @@ function SobrePage() {
           </div>
         </section>
 
-        {/* 2.5 Respiro editorial editável entre banner e vídeo */}
+        {/* 2.5 Respiro editorial entre banner e vídeo */}
         <section
           id="respiro-editorial"
-          className="my-12 rounded-2xl border border-[#E4DDD0] bg-[#FAF7F2] px-6 py-7 sm:px-9"
+          className="my-14 mx-auto max-w-2xl text-center"
         >
-          <p className="text-[10.5px] font-medium uppercase tracking-[0.22em] text-[#7A7467]">
-            Pausa de leitura · Rascunho editável
-          </p>
-          <p
-            contentEditable
-            suppressContentEditableWarning
-            onBlur={(e) => setRespiroText(e.currentTarget.textContent?.trim() || respiroText)}
-            className="mt-3 font-serif text-lg sm:text-[21px] leading-relaxed text-[#23221E] outline-none focus:ring-1 focus:ring-[#4A5340]/40 rounded-md"
-          >
-            {respiroText}
-          </p>
+          <blockquote className="font-serif italic text-[19px] sm:text-[22px] leading-[1.6] text-[#2F2D28]">
+            “Antes de avançar para a prévia, um lembrete simples: o caderno existe para sustentar a
+            escuta — não para apressar a conclusão.”
+          </blockquote>
         </section>
 
         {/* 3. Vídeo embaixo do respiro */}
