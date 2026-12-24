@@ -122,10 +122,11 @@ function SobrePage() {
   const activeBanner = BANNERS[activeIndex] ?? BANNERS[0];
 
   useEffect(() => {
-    if (!isPlaying || activeBanner.kind === "video") return;
+    if (!isPlaying) return;
+    const delayMs = activeBanner.kind === "video" ? 12000 : 6000;
     const timer = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % BANNERS.length);
-    }, 6000);
+    }, delayMs);
     return () => window.clearInterval(timer);
   }, [isPlaying, activeBanner.kind]);
 
@@ -215,8 +216,13 @@ function SobrePage() {
                 poster={activeBanner.poster}
                 autoPlay
                 muted
-                loop
+                loop={!isPlaying}
                 playsInline
+                onEnded={() => {
+                  if (isPlaying) {
+                    setActiveIndex(0);
+                  }
+                }}
                 aria-label={activeBanner.alt}
                 className="block w-full h-auto object-cover"
               />
